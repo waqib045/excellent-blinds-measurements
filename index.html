@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1264a3">
+<meta name="description" content="Excellent Blinds customer and window measurement app">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Excellent Blinds Measurements</title>
+<style>
+:root{--blue:#1264a3;--blue2:#eaf4fc;--ink:#172433;--muted:#667585;--line:#dce5ed;--bg:#f4f7fa;--white:#fff}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}
+header{background:#fff;padding:22px 18px 16px;text-align:center;border-bottom:1px solid var(--line)}
+header img{width:min(86%,360px);height:auto;object-fit:contain;max-height:145px}
+header p{margin:8px 0 0;color:var(--muted);font-size:13px}
+main{max-width:620px;margin:auto;padding:16px 14px 36px}
+h1{font-size:21px;margin:4px 0 14px} h2{font-size:17px;margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 3px 12px #18334a0a}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7e1;border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-height:45px}
+textarea{min-height:72px;resize:vertical}
+.field{margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:11px;padding:13px 15px;font:700 14px Arial,sans-serif;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%}.secondary{background:var(--blue2);color:var(--blue)}
+.danger{background:#fff0f0;color:#b42318}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.window{border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0;background:#fbfdff}
+.window-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.small{font-size:12px;color:var(--muted);font-weight:400}
+.saved-item{padding:12px 0;border-bottom:1px solid var(--line)}.saved-item:last-child{border:0}
+.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+@media(max-width:390px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Excellent Blinds logo">
+  <p>Customer &amp; Window Measurements</p>
+</header>
+<main>
+  <section id="home">
+    <h1>Measurements</h1>
+    <div class="card">
+      <h2>Start a new customer</h2>
+      <p class="small">Add customer details, then record each window separately.</p>
+      <button class="primary" id="newCustomer">＋ New Customer</button>
+    </div>
+    <div class="card">
+      <h2>Saved customers</h2>
+      <div id="savedList"><p class="small">No measurements saved yet.</p></div>
+    </div>
+  </section>
+
+  <section id="editor" class="hidden">
+    <div class="actions" style="margin-bottom:12px"><button class="secondary" id="backHome">← Back</button></div>
+    <h1 id="formTitle">New Customer</h1>
+    <div class="card">
+      <h2>Customer details</h2>
+      <div class="field"><label for="customerName">Customer name *</label><input id="customerName" autocomplete="name" placeholder="Enter customer name"></div>
+      <div class="two">
+        <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" placeholder="Phone number"></div>
+        <div class="field"><label for="postcode">Postcode</label><input id="postcode" autocomplete="postal-code" placeholder="e.g. BD1 1AA"></div>
+      </div>
+      <div class="field"><label for="address">Address</label><textarea id="address" autocomplete="street-address" placeholder="Customer address"></textarea></div>
+    </div>
+    <div class="card">
+      <div class="window-head"><h2 style="margin:0">Windows</h2><span class="small" id="windowCount">0 windows</span></div>
+      <div id="windows"></div>
+      <button class="secondary" id="addWindow">＋ Add another window</button>
+    </div>
+    <button class="primary" id="saveCustomer">Save measurements</button>
+    <p class="notice">Saved on this device. No window photos are requested or stored.</p>
+  </section>
+  <section id="detail" class="hidden">
+    <div class="actions" style="margin-bottom:12px">
+      <button class="secondary" id="detailBack">← Back</button>
+      <button class="secondary" id="printCustomer">Print / Save PDF</button>
+      <button class="danger" id="deleteCustomer">Delete</button>
+    </div>
+    <div id="detailContent" class="card"></div>
+  </section>
+</main>
+<footer>Excellent Blinds Measurement App</footer>
+<script>
+const rooms=["Front Bedroom","Back Bedroom","Bay Window","Toilet","Bathroom","Attic Front","Attic Back","Back Room","Living Room","Kitchen","Dining Room","Other"];
+const blinds=["Roller","Vertical","Wooden Venetian","Velux","Perfect Fit","Pleated Perfect Fit","Metal Venetian","Roman","Day & Night Blinds","Other"];
+let records=JSON.parse(localStorage.getItem("excellentBlindsRecords")||"[]"), currentId=null, detailId=null;
+const $=id=>document.getElementById(id);
+function show(which){["home","editor","detail"].forEach(x=>$(x).classList.toggle("hidden",x!==which));}
+function optionList(arr){return arr.map(x=>`<option>${x}</option>`).join("")}
+function addWindow(data={}){
+ const wrap=document.createElement("div");wrap.className="window";
+ const n=$("windows").children.length+1;
+ wrap.innerHTML=`<div class="window-head"><span>Window ${n}</span><button type="button" class="danger remove">Remove</button></div>
+ <div class="two"><div class="field"><label>Room</label><select class="room">${optionList(rooms)}</select></div><div class="field"><label>Blind type</label><select class="blind">${optionList(blinds)}</select></div></div>
+ <div class="two">
+ <div class="field"><label>Width (inches)</label><div class="two"><input class="width" inputmode="numeric" type="number" min="0" step="1" placeholder="Whole inches"><select class="widthFrac"><option value="0">0</option><option value="0.125">1/8</option><option value="0.25">1/4</option><option value="0.375">3/8</option><option value="0.5">1/2</option><option value="0.625">5/8</option><option value="0.75">3/4</option><option value="0.875">7/8</option></select></div></div>
+ <div class="field"><label>Drop (inches)</label><div class="two"><input class="drop" inputmode="numeric" type="number" min="0" step="1" placeholder="Whole inches"><select class="dropFrac"><option value="0">0</option><option value="0.125">1/8</option><option value="0.25">1/4</option><option value="0.375">3/8</option><option value="0.5">1/2</option><option value="0.625">5/8</option><option value="0.75">3/4</option><option value="0.875">7/8</option></select></div></div>
+ </div>
+ <div class="two"><div class="field"><label>Size type</label><select class="measure"><option>Recess Size</option><option>Exact Size</option></select></div><div class="field"><label>Finish</label><select class="finish"><option>Cut</option><option>Uncut</option></select></div></div>
+ <div class="two"><div class="field"><label>Chain &amp; Cord Control</label><select class="chain"><option value="">Select</option><option>LL</option><option>LR</option><option>RR</option><option>RL</option><option>RS</option><option>LS</option></select></div><div class="field"><label>Wand Control</label><select class="wand"><option value="">Select</option><option>LW</option><option>RW</option></select></div></div>
+ <div class="two"><div class="field"><label>Bracket</label><select class="bracket"><option value="">Select</option><option>Top Fix (T)</option><option>Face Fix (FF)</option></select></div><div class="field"><label>Quantity</label><input class="qty" type="number" min="1" value="1"></div></div>
+ <div class="field"><label>Window reference (optional)</label><input class="reference" placeholder="e.g. Left window"></div>
+ <div class="field"><label>Notes (optional)</label><textarea class="notes" placeholder="Any extra details"></textarea></div>`;
+ $("windows").appendChild(wrap);
+ for(const [cls,val] of [["room",data.room],["blind",data.blind],["width",data.width],["widthFrac",data.widthFrac],["drop",data.drop],["dropFrac",data.dropFrac],["measure",data.measure],["finish",data.finish],["chain",data.chain],["wand",data.wand],["bracket",data.bracket],["qty",data.qty],["reference",data.reference],["notes",data.notes]]) if(val!==undefined) wrap.querySelector("."+cls).value=val;
+ wrap.querySelector(".remove").onclick=()=>{wrap.remove();renumber()};
+ renumber();
+}
+function renumber(){[...$("windows").children].forEach((el,i)=>el.querySelector(".window-head span").textContent="Window "+(i+1));$("windowCount").textContent=$("windows").children.length+" windows";}
+function clearForm(){currentId=null;["customerName","phone","postcode","address"].forEach(x=>$(x).value="");$("windows").innerHTML="";addWindow();$("formTitle").textContent="New Customer";}
+function collect(){
+ const name=$("customerName").value.trim();if(!name){alert("Please enter the customer name.");return null}
+ const windows=[...$("windows").children].map(el=>Object.fromEntries(["room","blind","width","widthFrac","drop","dropFrac","measure","finish","chain","wand","bracket","qty","reference","notes"].map(k=>[k,el.querySelector("."+k).value.trim()])));
+ return {id:currentId||String(Date.now()),name,phone:$("phone").value.trim(),postcode:$("postcode").value.trim(),address:$("address").value.trim(),windows,updated:new Date().toISOString()};
+}
+function persist(){localStorage.setItem("excellentBlindsRecords",JSON.stringify(records));renderList();}
+function renderList(){
+ const box=$("savedList");box.innerHTML="";
+ if(!records.length){box.innerHTML='<p class="small">No measurements saved yet.</p>';return}
+ [...records].reverse().forEach(r=>{const d=document.createElement("div");d.className="saved-item";d.innerHTML=`<strong>${esc(r.name)}</strong><div class="small">${esc(r.postcode||"No postcode")} · ${r.windows.length} windows</div><div class="actions" style="margin-top:8px"><button class="secondary">View</button><button class="secondary">Edit</button></div>`;d.querySelectorAll("button")[0].onclick=()=>viewRecord(r.id);d.querySelectorAll("button")[1].onclick=()=>editRecord(r.id);box.appendChild(d);});
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fractionLabel(v){const m={"0.125":" 1/8","0.25":" 1/4","0.375":" 3/8","0.5":" 1/2","0.625":" 5/8","0.75":" 3/4","0.875":" 7/8"};return m[String(v)]||"";}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;currentId=id;$("customerName").value=r.name;$("phone").value=r.phone;$("postcode").value=r.postcode;$("address").value=r.address;$("windows").innerHTML="";r.windows.forEach(addWindow);$("formTitle").textContent="Edit Customer";show("editor");}
+function viewRecord(id){const r=records.find(x=>x.id===id);if(!r)return;detailId=id;$("detailContent").innerHTML=`<h2>${esc(r.name)}</h2><p>${esc(r.phone)}<br>${esc(r.address)}<br>${esc(r.postcode)}</p><hr>${r.windows.map((w,i)=>`<div class="saved-item"><strong>Window ${i+1}: ${esc(w.room)}</strong><p>${esc(w.blind)}<br>Width: ${esc(w.width)}${fractionLabel(w.widthFrac)} in · Drop: ${esc(w.drop)}${fractionLabel(w.dropFrac)} in<br>${esc(w.measure)} · ${esc(w.finish)} · Qty: ${esc(w.qty)}<br>Chain &amp; Cord: ${esc(w.chain||"Not selected")} · Wand: ${esc(w.wand||"Not selected")} · Bracket: ${esc(w.bracket||"Not selected")}${w.reference?"<br>"+esc(w.reference):""}${w.notes?"<br>Notes: "+esc(w.notes):""}</p></div>`).join("")}`;show("detail");}
+$("newCustomer").onclick=()=>{clearForm();show("editor")};$("backHome").onclick=()=>{show("home");renderList()};$("detailBack").onclick=()=>show("home");$("addWindow").onclick=()=>addWindow();
+$("saveCustomer").onclick=()=>{const r=collect();if(!r)return;const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);persist();show("home");alert("Measurements saved on this device.");};
+$("deleteCustomer").onclick=()=>{if(confirm("Delete this customer's measurements?")){records=records.filter(x=>x.id!==detailId);persist();show("home")}};
+$("printCustomer").onclick=()=>window.print();
+renderList();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "Excellent Blinds Measurements",
+  "short_name": "EB Measures",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#1264a3",
+  "icons": []
+}
