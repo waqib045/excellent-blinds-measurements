@@ -166,7 +166,7 @@ function renderDashboard(){
   "roller blind":"Roller Blinds","roller blinds":"Roller Blinds",
   "day night blind":"Day & Night Blinds","day night blinds":"Day & Night Blinds","day and night blind":"Day & Night Blinds","day and night blinds":"Day & Night Blinds",
   "perfect fit blind":"Perfect Fit Blinds","perfect fit blinds":"Perfect Fit Blinds",
-  "wooden blind":"Wood Venetian Blinds","wooden blinds":"Wood Venetian Blinds","wood venetian blind":"Wood Venetian Blinds","wood venetian blinds":"Wood Venetian Blinds",
+  "wooden blind":"Wood Venetian Blinds","wooden blinds":"Wood Venetian Blinds","wooden venetian blind":"Wood Venetian Blinds","wooden venetian blinds":"Wood Venetian Blinds","wooden venetian":"Wood Venetian Blinds","wood venetian":"Wood Venetian Blinds","wood blind":"Wood Venetian Blinds","wood blinds":"Wood Venetian Blinds","wood venetian blind":"Wood Venetian Blinds","wood venetian blinds":"Wood Venetian Blinds",
   "pleated perfect fit blind":"Pleated Perfect Fit Blinds","pleated perfect fit blinds":"Pleated Perfect Fit Blinds",
   "pleated blind":"Pleated Blinds","pleated blinds":"Pleated Blinds",
   "roman blind":"Roman Blinds","roman blinds":"Roman Blinds",
@@ -182,14 +182,23 @@ function renderDashboard(){
  invoices.forEach(r=>{
    const windows=r.windows||[];
    if(!windows.length)return;
-   const lines=windows.map(w=>({w,key:aliases[norm(w.blind)]||null,qty:Math.max(1,Number(w.qty)||1),price:Math.max(0,Number(w.price)||0)}));
+   const lines=windows.map(w=>{
+     const raw=String(w.blind||"").trim();
+     const n=norm(raw);
+     let key=aliases[n]||null;
+     if(!key && (n.includes("wood")||n.includes("wooden")) && n.includes("venetian")) key="Wood Venetian Blinds";
+     if(!key && (n.includes("aluminium")||n.includes("aluminum")||n.includes("metal")) && n.includes("venetian")) key="Metal Venetian Blinds";
+     if(!key && n) key=raw.replace(/\s+/g," ");
+     return {w,key,qty:Math.max(1,Number(w.qty)||1),price:Math.max(0,Number(w.price)||0)};
+   });
    const explicit=lines.reduce((s,x)=>s+x.price,0);
    const missing=lines.filter(x=>x.price<=0);
    const remainder=Math.max(0,(Number(r.total)||0)-explicit);
    const missingQty=missing.reduce((s,x)=>s+x.qty,0);
    lines.forEach(x=>{
      if(!x.key)return;
-     const item=byName.get(x.key); if(!item)return;
+     let item=byName.get(x.key);
+     if(!item){item={name:x.key,qty:0,price:0,color:colours[stats.length%colours.length]};stats.push(item);byName.set(x.key,item);}
      item.qty+=x.qty;
      const allocated=x.price>0?x.price:(missingQty>0?remainder*x.qty/missingQty:0);
      item.price+=allocated;
