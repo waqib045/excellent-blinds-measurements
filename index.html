@@ -65,9 +65,25 @@ header p,.muted,.small,.hint,.dash-note,.product-total,.product-empty{color:#657
 .collapsible-card[open]>summary:after{content:'−'}
 .collapsible-content{padding:0 13px 13px}
 
+
+/* Professional fitting reminders */
+.fitting-alert{max-width:850px;margin:12px auto 0;padding:0 12px}
+.fitting-alert-card{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(135deg,#fff1f1,#fff8f6);border:1px solid #e7a0a0;border-left:5px solid #c62828;border-radius:13px;padding:13px 14px;box-shadow:0 4px 14px rgba(145,25,25,.09)}
+.fitting-alert-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#c62828;color:#fff;display:grid;place-items:center;font-size:20px}
+.fitting-alert-content{min-width:0;flex:1}
+.fitting-alert-title{font-size:14px;font-weight:800;color:#a51f27;margin:0 0 3px}
+.fitting-alert-subtitle{font-size:12px;color:#7b4242;margin:0 0 8px}
+.fitting-alert-list{display:grid;gap:6px}
+.fitting-alert-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #f0d4d4;border-radius:8px;padding:8px 9px;color:#263238;font-size:12px}
+.fitting-alert-item strong{overflow-wrap:anywhere}
+.fitting-alert-item button{padding:6px 9px;background:#c62828;color:#fff;font-size:11px;white-space:nowrap;flex:0 0 auto}
+.fitting-alert-date{font-size:11px;color:#8a3338;font-weight:700;margin-top:7px}
+@media(max-width:390px){.fitting-alert-card{gap:9px;padding:11px}.fitting-alert-item{align-items:flex-start}.fitting-alert-item button{padding:6px}}
+
 </style></head>
 <body>
 <header><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"><p>Customer &amp; Window Measurements Management</p></header>
+<div id="fittingReminders" class="fitting-alert hidden" aria-live="polite"></div>
 <main>
 <section id="home"><h1>Sales Overview</h1>
 <div class="card new-customer-card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><button class="primary" id="newCustomer">＋ New Customer</button></div>
@@ -110,7 +126,18 @@ function calcBalance(){const t=Number($("total").value)||0,d=Number($("deposit")
 function collect(){const name=$("customerName").value.trim();if(!name){alert("Please enter the customer name.");return null;}const windows=[...$("windows").children].map(el=>{const o={};["room","blind","width","widthFrac","drop","dropFrac","measure","qty","fabric","railColour","frameColour","rollerColour","tape","chain","wand","bracket","price","notes"].forEach(k=>o[k]=el.querySelector("."+k).value.trim());return o;});const old=records.find(x=>x.id===currentId);return{id:currentId||String(Date.now()),name,phone:$("phone").value.trim(),email:$("email").value.trim(),postcode:$("postcode").value.trim(),address:$("address").value.trim(),jobDate:$("jobDate").value,fittingDate:$("fittingDate").value,docType:$("docType").value,docNumber:$("docNumber").value.trim(),total:$("total").value,deposit:$("deposit").value,depositDate:$("depositDate").value,paymentMethod:$("paymentMethod").value,balance:$("balance").value,signerName:$("signerName").value.trim(),signature:signatureDirty?sig.data():(old?.signature||""),windows,updated:new Date().toISOString()};}
 function persist(){localStorage.setItem("excellentBlindsRecords",JSON.stringify(records));renderDashboard();renderList();}
 function money(v){return "£"+(Number(v)||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function localDateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;}
+function renderFittingReminders(){
+ const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const target=localDateKey(tomorrow);
+ const due=records.filter(r=>(r.fittingDate||"")===target).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ const box=$("fittingReminders");
+ if(!due.length){box.classList.add("hidden");box.innerHTML="";return;}
+ const dateLabel=tomorrow.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+ box.innerHTML=`<div class="fitting-alert-card"><div class="fitting-alert-icon" aria-hidden="true">🔔</div><div class="fitting-alert-content"><div class="fitting-alert-title">Fitting Reminder · Tomorrow</div><p class="fitting-alert-subtitle">${due.length} customer${due.length===1?"":"s"} scheduled for fitting tomorrow.</p><div class="fitting-alert-list">${due.map(r=>`<div class="fitting-alert-item"><span><strong>${esc(r.name||"Customer")}</strong>${r.postcode?` · ${esc(r.postcode)}`:""}</span><button type="button" data-fitting-record="${esc(r.id)}">View details</button></div>`).join("")}</div><div class="fitting-alert-date">${dateLabel}</div></div></div>`;
+ box.classList.remove("hidden");
+}
 function renderDashboard(){
+ renderFittingReminders();
  const month=$("dashboardMonth").value||new Date().toISOString().slice(0,7);
  const monthRecords=records.filter(r=>(r.jobDate||"").slice(0,7)===month);
  const quotes=monthRecords.filter(r=>(r.docType||"Quotation").toLowerCase()==="quotation");
@@ -188,5 +215,6 @@ Balance due: £${r.balance||"0.00"}
 Excellent Blinds Ltd
 0800 368 0277 / 07453 882 877
 www.excellentblinds.uk`;const fileName=`${(r.docType||"Quotation")}-${(r.name||"Customer").replace(/[^a-z0-9]+/gi,"-")}.pdf`;try{const blob=await createPdfBlob(r,{customerCopy:String(r.docType||"").toLowerCase().includes("quotation")});const file=new File([blob],fileName,{type:"application/pdf"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:subject,text:body});return;}catch(shareErr){if(shareErr&&shareErr.name==="AbortError")return;}}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fileName;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);alert("PDF download started. Open Downloads and attach the PDF to your email or WhatsApp message.");if(kind==="email"){const emailBody=body+"\n\nPlease attach the downloaded PDF.\n\nPlease send this email from: Info@excellentblinds.uk";location.href=`mailto:${encodeURIComponent(r.email||"")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;}else{const phone=(r.phone||"").replace(/\D/g,"");const wa=`https://wa.me/${phone.startsWith("0")?"44"+phone.slice(1):phone}?text=${encodeURIComponent(body+"\n\nPlease attach the downloaded PDF.")}`;window.location.href=wa;}}catch(err){alert("PDF could not be created: "+(err&&err.message?err.message:"Unknown error")+". Please open the app in Chrome and try again.");}}
+$("fittingReminders").addEventListener("click",e=>{const button=e.target.closest("[data-fitting-record]");if(!button)return;const id=button.getAttribute("data-fitting-record");if(records.some(r=>r.id===id))viewRecord(id);});
 $("newCustomer").addEventListener("click",e=>{e.preventDefault();show("editor");try{clearForm();}catch(err){console.error("New customer form initialisation failed:",err);show("editor");alert("The customer form opened, but one field could not initialise. Please send a screenshot of this message.");}});$("dashboardMonth").value=new Date().toISOString().slice(0,7);$("dashboardMonth").addEventListener("change",renderDashboard);$("searchRecords").onclick=renderList;["filterName","filterPostcode","filterFrom","filterTo"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renderList();}}));$("clearFilters").onclick=()=>{["filterName","filterPostcode","filterFrom","filterTo"].forEach(id=>$(id).value="");renderList();};$("backHome").onclick=()=>{show("home");renderList();};$("detailBack").onclick=()=>show("home");$("addWindow").onclick=()=>addWindow();$("total").addEventListener("input",calcBalance);$("deposit").addEventListener("input",calcBalance);$("docType").addEventListener("change",updatePrepareButton);updatePrepareButton();$("saveCustomer").onclick=()=>{const r=collect();if(!r)return;const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);persist();currentId=r.id;alert("Customer and measurements saved on this device.");show("home");};$("saveAndQuote").onclick=()=>{const r=collect();if(!r)return;const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);persist();currentId=r.id;detailId=r.id;viewRecord(r.id);};$("printCurrent").onclick=()=>{const r=collect();if(r)printRecord(r);};$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);renderDashboard();renderList();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
 </script></body></html>
