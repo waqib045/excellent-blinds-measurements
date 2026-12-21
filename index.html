@@ -54,19 +54,31 @@ header p,.muted,.small,.hint,.dash-note,.product-total,.product-empty{color:#657
  input,select,textarea{background:#fff!important;background-color:#fff!important;color:#263238!important}
 }
 
+
+/* Compact dashboard sections: open only when needed */
+.new-customer-card{border:2px solid #1264a3!important}
+.new-customer-card button{width:100%;min-height:48px;font-size:16px}
+.collapsible-card{padding:0!important;overflow:hidden}
+.collapsible-card>summary{list-style:none;cursor:pointer;padding:15px 42px 15px 14px;font-weight:700;font-size:14px;position:relative;min-height:50px;display:flex;align-items:center}
+.collapsible-card>summary::-webkit-details-marker{display:none}
+.collapsible-card>summary:after{content:'＋';position:absolute;right:15px;font-size:20px;color:#1264a3}
+.collapsible-card[open]>summary:after{content:'−'}
+.collapsible-content{padding:0 13px 13px}
+
 </style></head>
 <body>
 <header><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"><p>Customer &amp; Window Measurements Management</p></header>
 <main>
 <section id="home"><h1>Sales Overview</h1>
-<div class="card dashboard-card"><div class="dashboard-month"><label for="dashboardMonth">Monthly overview</label><input id="dashboardMonth" type="month"></div>
+<div class="card new-customer-card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><button class="primary" id="newCustomer">＋ New Customer</button></div>
+<details class="card collapsible-card"><summary>Monthly overview · Quotations &amp; invoiced sales</summary><div class="collapsible-content"><div class="dashboard-month"><label for="dashboardMonth">Monthly overview</label><input id="dashboardMonth" type="month"></div>
 <div class="dash-grid">
 <div class="dash-tile quote-tile"><div class="dash-icon" aria-hidden="true">▤</div><div><div class="dash-label">QUOTATIONS</div><div class="dash-number" id="quoteCount">0</div><div class="dash-meta" id="quoteCustomers">0 customers</div></div></div>
 <div class="dash-tile invoice-tile"><div class="dash-icon" aria-hidden="true">£</div><div><div class="dash-label">INVOICED SALES</div><div class="dash-number" id="salesTotal">£0.00</div><div class="dash-meta" id="invoiceCount">0 invoices · 0 customers</div></div></div>
-</div><p class="dash-note">Totals are based on quotations and invoices saved in this app.</p></div>
-<div class="card product-card"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><span class="pill" id="productPeriod">This month</span></div><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div>
-<div class="card"><h2>Find a customer or sale</h2><div class="field"><label>Customer name</label><input id="filterName" placeholder="Enter customer name"></div><div class="field"><label>Postcode</label><input id="filterPostcode" placeholder="Enter postcode"></div><div class="two"><div class="field"><label>From date</label><input id="filterFrom" type="date"></div><div class="field"><label>To date</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="primary" id="searchRecords" type="button">Search records</button><button class="secondary" id="clearFilters" type="button">Clear filters</button></div><p class="hint">Enter any one detail, such as customer name, postcode, job date or fitting date, then press Search.</p></div>
-<div class="card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><button class="primary" id="newCustomer">＋ New Customer</button></div><div class="card"><h2>Customer records</h2><div id="resultCount" class="small"></div><div id="savedList"><p class="small">No measurements saved yet.</p></div></div></section>
+</div><p class="dash-note">Totals are based on quotations and invoices saved in this app.</p></div></details>
+<details class="card collapsible-card"><summary>Blind sales breakdown</summary><div class="collapsible-content"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><span class="pill" id="productPeriod">This month</span></div><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div></details>
+<details class="card collapsible-card"><summary>Find a customer or sale</summary><div class="collapsible-content"><div class="field"><label>Customer name</label><input id="filterName" placeholder="Enter customer name"></div><div class="field"><label>Postcode</label><input id="filterPostcode" placeholder="Enter postcode"></div><div class="two"><div class="field"><label>From date</label><input id="filterFrom" type="date"></div><div class="field"><label>To date</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="primary" id="searchRecords" type="button">Search records</button><button class="secondary" id="clearFilters" type="button">Clear filters</button></div><p class="hint">Enter any one detail, such as customer name, postcode, job date or fitting date, then press Search.</p></div></details>
+<div class="card"><h2>Customer records</h2><div id="resultCount" class="small"></div><div id="savedList"><p class="small">No measurements saved yet.</p></div></div></section>
 <section id="editor" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="backHome">← Back</button></div><h1 id="formTitle">New Customer</h1>
 <div class="card"><h2>Customer details</h2><div class="field"><label>Customer name *</label><input id="customerName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Telephone / WhatsApp</label><input id="phone" type="tel" placeholder="07..."></div><div class="field"><label>Email address</label><input id="email" type="email" placeholder="customer@email.com"></div></div><div class="field"><label>Postcode</label><input id="postcode" placeholder="Postcode"></div><div class="field"><label>Customer address</label><textarea id="address" placeholder="Full address"></textarea></div><div class="two"><div class="field"><label>Date</label><input id="jobDate" type="date"></div><div class="field"><label>Fitting date</label><input id="fittingDate" type="date"></div></div></div>
 <div class="card"><div class="window-head"><h2 style="margin:0">Windows / Measurements</h2><span class="small" id="windowCount">0 windows</span></div><div id="windows"></div><button class="secondary" id="addWindow">＋ Add another window</button></div>
