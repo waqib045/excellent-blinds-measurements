@@ -33,7 +33,6 @@
 <details class="doc-accordion invoice-accordion"><summary><span>Saved Invoices · Completed Jobs</span><span class="pill" id="savedInvoiceCount">0</span></summary><div class="doc-list" id="savedInvoicesList"><p class="small">No saved invoices.</p></div></details>
 </section>
 <section id="editor" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="backHome">← Back</button></div><h1 id="formTitle">New Customer</h1>
-<div class="card" id="photoMeasurementCard"><h2>Photo Measurement (Free OCR)</h2><p class="small">Take or upload a clear photo of your handwritten measurement sheet. The app will read the writing and suggest details below. Please check every value before saving.</p><div class="field"><label>Choose measurement photo</label><input id="measurementPhoto" type="file" accept="image/*" capture="environment"></div><div class="actions"><button type="button" class="primary" id="readMeasurementPhoto">Read Photo &amp; Fill Form</button></div><p id="ocrStatus" class="hint" aria-live="polite">No photo selected.</p><details id="ocrTextWrap" class="hidden" style="margin-top:10px"><summary>View / edit text read from photo</summary><textarea id="ocrText" rows="8" placeholder="Recognised text will appear here"></textarea><p class="hint">You can correct the recognised text, then press Apply Text Again.</p><button type="button" class="secondary" id="applyOcrText">Apply Text Again</button></details><p class="hint">Free browser text recognition is used. It needs an internet connection to load the OCR engine. Handwriting and fractions may not be read correctly.</p></div>
 <div class="card"><h2>Customer details</h2><div class="field"><label>Customer name *</label><input id="customerName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Telephone / WhatsApp</label><input id="phone" type="tel" placeholder="07..."></div><div class="field"><label>Email address</label><input id="email" type="email" placeholder="customer@email.com"></div></div><div class="field"><label>Postcode</label><input id="postcode" placeholder="Postcode"></div><div class="field"><label>Customer address</label><textarea id="address" placeholder="Full address"></textarea></div><div class="two"><div class="field"><label>Date</label><input id="jobDate" type="date"></div><div class="field"><label>Fitting date</label><input id="fittingDate" type="date"></div></div><div class="two"><div class="field"><label>Appointment time given to customer</label><select id="fittingTime"><option value="">Select appointment time</option><option>9:00 AM – 12:00 PM</option><option>12:00 PM – 3:00 PM</option><option>3:00 PM – 6:00 PM</option><option>Custom Time</option></select></div><div class="field hidden" id="customFittingTimeWrap"><label>Enter custom time</label><input id="customFittingTime" placeholder="e.g. 10:30 AM – 11:30 AM"></div></div></div>
 <div class="card"><div class="window-head"><h2 style="margin:0">Windows / Measurements</h2><span class="small" id="windowCount">0 windows</span></div><div id="windows"></div><button class="secondary" id="addWindow">＋ Add another window</button></div>
 <div class="card"><h2>Quotation / Invoice details</h2><div class="two"><div class="field"><label>Document type</label><select id="docType"><option>Quotation</option><option>Invoice</option></select></div><div class="field"><label>Document number</label><input id="docNumber" placeholder="Optional reference"></div></div><div class="two"><div class="field"><label>Total (£)</label><input id="total" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Deposit paid (£)</label><input id="deposit" type="number" min="0" step="0.01" value="0"></div></div><div class="two"><div class="field"><label>Deposit payment date</label><input id="depositDate" type="date"></div><div class="field"><label>Payment method</label><select id="paymentMethod"><option value="">Select</option><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div></div><div class="field"><label>Balance due (£)</label><input id="balance" readonly></div><p class="hint">Balance is calculated automatically from total minus deposit.</p></div>
@@ -43,40 +42,7 @@
 </main><footer>Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</footer><div id="printArea" class="hidden"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-
-// Photo Measurement: client-side OCR only. No AI API or customer data is sent to a server.
-let lastOcrText = "";
-function parseOcrMeasurementText(raw){
-  const text=String(raw||"").replace(/[“”]/g,'"').replace(/[’]/g,"'");
-  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const findValue=(re)=>{for(const line of lines){const m=line.match(re);if(m&&m[1])return m[1].trim();}return "";};
-  const name=findValue(/(?:customer|name)\s*[:=-]\s*(.+)$/i);
-  const phone=findValue(/(?:phone|mobile|tel)\s*[:=-]\s*([+\d ()-]{7,})/i);
-  const email=findValue(/(?:email)\s*[:=-]\s*([\w.+-]+@[\w.-]+\.[A-Za-z]{2,})/i);
-  const postcode=findValue(/(?:postcode|post code)\s*[:=-]\s*([A-Z0-9 ]{5,8})/i);
-  // Excellent Blinds handwritten shorthand rules:
-  // P/F (including OCR variants P F, P-F, PFP) = Perfect Fit.
-  // Explicit Wood Venetian or Roller wins when written; otherwise default to Vertical.
-  const normalized=text.toLowerCase().replace(/[\s|._-]/g,"");
-  let blind="Vertical Blinds";
-  if(/p\/?f|pfp|p\s*f\s*p/i.test(text) || /pf/.test(normalized)) blind="Perfect fit blinds";
-  if(/wood\s*venetian|wooden\s*venetian/i.test(text)) blind="Wooden blinds";
-  if(/roller\s*blind|roller/i.test(text)) blind="Roller Blinds";
-  const roomRe=/^(?:room|area|window|location)\s*[:=-]\s*(.+)$/i;
-  const room=findValue(roomRe);
-  const sizeRe=/(?:width|w)\s*[:= -]?\s*(\d+(?:\s*\d\s*\/\s*\d|\s*[¼½¾⅛⅜⅝⅞])?)\s*(?:in(?:ches)?|\")?[^\n]*(?:drop|height|d)\s*[:= -]?\s*(\d+(?:\s*\d\s*\/\s*\d|\s*[¼½¾⅛⅜⅝⅞])?)/i;
-  let size=text.match(sizeRe);
-  if(!size){for(const line of lines){const m=line.match(/(\d+(?:\s*\d\s*\/\s*\d|\s*[¼½¾⅛⅜⅝⅞])?)\s*(?:x|by|×)\s*(\d+(?:\s*\d\s*\/\s*\d|\s*[¼½¾⅛⅜⅝⅞])?)/i);if(m){size=m;break;}}}
-  const fracMap={'¼':'0.25','½':'0.5','¾':'0.75','⅛':'0.125','⅜':'0.375','⅝':'0.625','⅞':'0.875'};
-  function splitMeasure(v){if(!v)return null;v=v.trim().replace(/(\d)\s+(\d\/\d)/,'$1 $2');let m=v.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return {whole:m[1],frac:String(Number(m[2])/Number(m[3]))};m=v.match(/^(\d+)([¼½¾⅛⅜⅝⅞])$/);if(m)return {whole:m[1],frac:fracMap[m[2]]};m=v.match(/^(\d+)\/(\d+)$/);if(m)return {whole:"0",frac:String(Number(m[1])/Number(m[2]))};return {whole:v.replace(/[^\d.]/g,''),frac:"0"};}
-  return {name,phone,email,postcode,blind,room,width:size?splitMeasure(size[1]):null,drop:size?splitMeasure(size[2]):null};
-}
-function applyRecognisedText(){const parsed=parseOcrMeasurementText($("ocrText").value);if(parsed.name&&!$("customerName").value)$("customerName").value=parsed.name;if(parsed.phone&&!$("phone").value)$("phone").value=parsed.phone;if(parsed.email&&!$("email").value)$("email").value=parsed.email;if(parsed.postcode&&!$("postcode").value)$("postcode").value=parsed.postcode;if(parsed.width&&parsed.drop){const w={room:parsed.room||"",blind:parsed.blind||blinds[0],width:parsed.width.whole,widthFrac:parsed.width.frac,drop:parsed.drop.whole,dropFrac:parsed.drop.frac,qty:1};addWindow(w);$("ocrStatus").textContent="Recognised measurements added as a new window. Please check all fields.";}else{$("ocrStatus").textContent="Text was read, but a clear Width and Drop pair was not detected. Edit the text below and try Apply Text Again, or enter measurements manually.";}$("ocrTextWrap").classList.remove("hidden");}
-$("readMeasurementPhoto").addEventListener("click",async()=>{const file=$("measurementPhoto").files&&$("measurementPhoto").files[0];if(!file){alert("Please choose or take a photo first.");return;}if(!window.Tesseract){alert("The free OCR engine could not load. Please check your internet connection and try again.");return;}const status=$("ocrStatus");const button=$("readMeasurementPhoto");button.disabled=true;status.textContent="Reading photo… please wait.";try{const result=await Tesseract.recognize(file,"eng",{logger:m=>{if(m.status&&m.progress!==undefined)status.textContent=m.status+" "+Math.round(m.progress*100)+"%";}});lastOcrText=result.data.text||"";$("ocrText").value=lastOcrText;$("ocrTextWrap").classList.remove("hidden");applyRecognisedText();}catch(err){status.textContent="Could not read this photo. Please try a clearer, well-lit picture.";console.error(err);}finally{button.disabled=false;}});
-$("applyOcrText").addEventListener("click",applyRecognisedText);
-
 const rooms=["Front Bedroom","Back Bedroom","Bay Window","Toilet","Bathroom","Attic Front","Attic Back","Back Room","Living Room","Kitchen","Dining Room","Other"];
 const blinds=["Vertical Blinds","Roller Blinds","Day night blinds","Perfect fit blinds","Wooden blinds","Pleated Perfect Fit blinds","Pleated Blinds","Roman Blinds","Velux Blinds","Chainless Vertical Blinds","Walded Vertical Blinds","Aluminium Venetian Blinds","Real Wooden Blinds"];
 const fractions=[["0","0"],["0.125","1/8"],["0.25","1/4"],["0.375","3/8"],["0.5","1/2"],["0.625","5/8"],["0.75","3/4"],["0.875","7/8"]];
