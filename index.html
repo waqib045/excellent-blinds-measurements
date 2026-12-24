@@ -17,6 +17,8 @@
 .product-foot{margin-top:4px;padding:12px 2px 2px;font-size:13px}
 @media(max-width:430px){.product-card{padding:13px}.product-chart{width:142px;height:142px}.product-chart:after{inset:34px}.product-row{grid-template-columns:minmax(0,1fr) 42px minmax(78px,auto);gap:6px;font-size:12px}.product-money{font-size:12px}}
 
+
+.product-toggle{min-width:34px;width:34px;height:32px;padding:0;font-size:20px;line-height:1;border-radius:9px;display:grid;place-items:center;flex:0 0 34px}
 </style></head>
 <body>
 <header><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"><p>Customer &amp; Window Measurements Management</p></header>
@@ -27,7 +29,7 @@
 <div class="dash-tile quote-tile"><div class="dash-icon" aria-hidden="true">▤</div><div><div class="dash-label">QUOTATIONS</div><div class="dash-number" id="quoteCount">0</div><div class="dash-meta" id="quoteCustomers">0 customers</div></div></div>
 <div class="dash-tile invoice-tile"><div class="dash-icon" aria-hidden="true">£</div><div><div class="dash-label">INVOICED SALES</div><div class="dash-number" id="salesTotal">£0.00</div><div class="dash-meta" id="invoiceCount">0 invoices · 0 customers</div></div></div>
 </div><p class="dash-note">Totals are based on quotations and invoices saved in this app.</p></div>
-<div class="card product-card"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><span class="pill" id="productPeriod">This month</span></div><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div>
+<div class="card product-card"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><div style="display:flex;align-items:center;gap:8px"><span class="pill" id="productPeriod">This month</span><button type="button" class="secondary product-toggle" id="productBreakdownToggle" aria-expanded="false" aria-controls="productBreakdownContent" aria-label="Expand blind sales breakdown">＋</button></div></div><div id="productBreakdownContent" class="hidden"><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div></div>
 <details class="doc-accordion search-accordion"><summary><span>Find a Customer / Search Records</span></summary><div class="doc-list"><div class="field"><label>Customer name</label><input id="filterName" placeholder="Enter customer name"></div><div class="field"><label>Postcode</label><input id="filterPostcode" placeholder="Enter postcode"></div><div class="two"><div class="field"><label>From date</label><input id="filterFrom" type="date"></div><div class="field"><label>To date</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="primary" id="searchRecords" type="button">Search records</button><button class="secondary" id="clearFilters" type="button">Clear filters</button></div><p class="hint">Enter any one detail, such as customer name, postcode, job date or fitting date, then press Search.</p><div id="resultCount" class="small"></div><div id="savedList"><p class="small">Enter search details to find a customer.</p></div></div></details>
 <details class="doc-accordion quote-accordion"><summary><span>Saved Quotations</span><span class="pill" id="savedQuoteCount">0</span></summary><div class="doc-list" id="savedQuotesList"><p class="small">No saved quotations.</p></div></details>
 <details class="doc-accordion invoice-accordion"><summary><span>Saved Invoices · Completed Jobs</span><span class="pill" id="savedInvoiceCount">0</span></summary><div class="doc-list" id="savedInvoicesList"><p class="small">No saved invoices.</p></div></details>
@@ -264,6 +266,17 @@ async function saveAndSendDocument(kind){
  }catch(err){
   alert(`${r.docType} has been saved on this device, but the email could not be submitted: `+(err&&err.message?err.message:"Unknown error"));
  }
+}
+const productBreakdownToggle=$("productBreakdownToggle");
+const productBreakdownContent=$("productBreakdownContent");
+if(productBreakdownToggle&&productBreakdownContent){
+ productBreakdownToggle.addEventListener("click",()=>{
+  const isExpanded=productBreakdownToggle.getAttribute("aria-expanded")==="true";
+  productBreakdownToggle.setAttribute("aria-expanded",String(!isExpanded));
+  productBreakdownContent.classList.toggle("hidden",isExpanded);
+  productBreakdownToggle.textContent=isExpanded?"＋":"−";
+  productBreakdownToggle.setAttribute("aria-label",isExpanded?"Expand blind sales breakdown":"Minimise blind sales breakdown");
+ });
 }
 $("saveAndSendQuote").onclick=()=>saveAndSendDocument("quotation");
 $("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
