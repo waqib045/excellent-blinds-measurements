@@ -33,7 +33,7 @@
 <details class="doc-accordion invoice-accordion"><summary><span>Saved Invoices · Completed Jobs</span><span class="pill" id="savedInvoiceCount">0</span></summary><div class="doc-list" id="savedInvoicesList"><p class="small">No saved invoices.</p></div></details>
 </section>
 <section id="editor" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="backHome">← Back</button></div><h1 id="formTitle">New Customer</h1>
-<div class="card" id="photoMeasurementCard"><h2>Handwritten Customer Sheet Photo</h2><p class="small">Take a photo or choose an image already saved on your phone. Only customer details and the total amount will be read. Window measurements, blind types, fabrics and other options will not be changed.</p><div class="field"><label for="measurementPhoto">Take a photo or choose from phone files / gallery</label><input id="measurementPhoto" type="file" accept="image/*"></div><div class="actions"><button type="button" class="primary" id="readMeasurementPhoto">Read Customer Details &amp; Total</button></div><p id="ocrStatus" class="hint" aria-live="polite">No photo selected.</p><details id="ocrTextWrap" class="hidden" style="margin-top:10px"><summary>Review / correct recognised writing</summary><textarea id="ocrText" rows="9" placeholder="Text read from your photo will appear here"></textarea><p class="hint">Check the recognised writing. You can correct it and press Fill Customer Details Again. Only name, phone, email, postcode, address and total amount are copied into their own fields.</p><button type="button" class="secondary" id="applyOcrText">Fill Customer Details Again</button></details><p class="hint">Recognition runs in your browser. Handwriting can be misread, so please check every filled field before saving.</p></div>
+<div class="card" id="photoMeasurementCard"><h2>Scan Handwritten Measurement Sheet</h2><p class="small">Upload a clear photo of the full sheet. The app will try to read customer details, each numbered window row, measurements, controls, brackets, comments and payment amounts, then place recognised information into the form below. Please check every field before saving.</p><div class="field"><label for="measurementPhoto">Take a photo or choose the sheet from phone files / gallery</label><input id="measurementPhoto" type="file" accept="image/*" capture="environment"></div><div class="actions"><button type="button" class="primary" id="readMeasurementPhoto">Scan Sheet &amp; Fill Form</button></div><p id="ocrStatus" class="hint" aria-live="polite">No photo selected.</p><details id="ocrTextWrap" class="hidden" style="margin-top:10px"><summary>Review recognised writing</summary><textarea id="ocrText" rows="12" placeholder="Recognised text will appear here"></textarea><p class="hint">If any writing was missed, correct the text here and press Apply Recognised Details Again. Unclear values are left blank rather than guessed.</p><button type="button" class="secondary" id="applyOcrText">Apply Recognised Details Again</button></details><p class="hint">Scanning runs in this browser. Handwriting recognition is not guaranteed, especially for cursive writing and fractions. Check widths, drops, controls and amounts before saving.</p></div>
 <div class="card"><h2>Customer details</h2><div class="field"><label>Customer name *</label><input id="customerName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Telephone / WhatsApp</label><input id="phone" type="tel" placeholder="07..."></div><div class="field"><label>Email address</label><input id="email" type="email" placeholder="customer@email.com"></div></div><div class="field"><label>Postcode</label><input id="postcode" placeholder="Postcode"></div><div class="field"><label>Customer address</label><textarea id="address" placeholder="Full address"></textarea></div><div class="two"><div class="field"><label>Date</label><input id="jobDate" type="date"></div><div class="field"><label>Fitting date</label><input id="fittingDate" type="date"></div></div><div class="two"><div class="field"><label>Appointment time given to customer</label><select id="fittingTime"><option value="">Select appointment time</option><option>9:00 AM – 12:00 PM</option><option>12:00 PM – 3:00 PM</option><option>3:00 PM – 6:00 PM</option><option>Custom Time</option></select></div><div class="field hidden" id="customFittingTimeWrap"><label>Enter custom time</label><input id="customFittingTime" placeholder="e.g. 10:30 AM – 11:30 AM"></div></div></div>
 <div class="card"><div class="window-head"><h2 style="margin:0">Windows / Measurements</h2><span class="small" id="windowCount">0 windows</span></div><div id="windows"></div><button class="secondary" id="addWindow">＋ Add another window</button></div>
 <div class="card"><h2>Quotation / Invoice details</h2><div class="two"><div class="field"><label>Document type</label><select id="docType"><option>Quotation</option><option>Invoice</option></select></div><div class="field"><label>Document number</label><input id="docNumber" placeholder="Optional reference"></div></div><div class="two"><div class="field"><label>Total (£)</label><input id="total" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Deposit paid (£)</label><input id="deposit" type="number" min="0" step="0.01" value="0"></div></div><div class="two"><div class="field"><label>Deposit payment date</label><input id="depositDate" type="date"></div><div class="field"><label>Payment method</label><select id="paymentMethod"><option value="">Select</option><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div></div><div class="field"><label>Balance due (£)</label><input id="balance" readonly></div><p class="hint">Balance is calculated automatically from total minus deposit.</p></div>
@@ -46,27 +46,54 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-// Local browser OCR. No customer photo or text is uploaded to an Excellent Blinds server.
+// Local OCR: photos remain in this browser. Try four orientations and choose the clearest OCR result.
+function cleanOcrText(raw){return String(raw||'').replace(/[“”]/g,'"').replace(/[’‘]/g,"'").replace(/[|]/g,'I').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();}
 function extractCustomerDetails(raw){
- const lines=String(raw||'').replace(/[“”]/g,'"').replace(/[’]/g,"'").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
- const all=lines.join('\n');
- const find=(re)=>{const m=all.match(re);return m?String(m[1]||'').trim().replace(/[;,]+$/,''):'';};
+ const all=cleanOcrText(raw); const lines=all.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const find=re=>{const m=all.match(re);return m?String(m[1]||'').trim().replace(/[;,]+$/,''):'';};
  const email=find(/\b([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})\b/i);
  const phone=find(/(?:phone|telephone|tel|mobile|whatsapp|contact)\s*[:#-]?\s*((?:\+44|0)\s*[\d ()-]{8,})/i)||find(/\b((?:\+44|0)\s*7\d[\d ()-]{8,})\b/i);
- const postcode=find(/(?:postcode|post\s*code|postal\s*code)\s*[:#-]?\s*([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})/i)||find(/\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b/i);
- const total=find(/(?:grand\s*total|total\s*(?:amount|price|due)?|amount\s*due)\s*[:=£ ]*£?\s*([\d,]+(?:\.\d{1,2})?)/i);
+ const postcode=find(/\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b/i);
+ const moneyMatches=[...all.matchAll(/£\s*([\d,]+(?:\.\d{1,2})?)/g)].map(m=>m[1].replace(/,/g,''));
+ const total=find(/(?:total|amount)\s*[:=£ ]*£?\s*([\d,]+(?:\.\d{1,2})?)/i)||moneyMatches[0]||'';
+ const deposit=find(/deposit\s*[:=£ ]*£?\s*([\d,]+(?:\.\d{1,2})?)/i);
+ const balance=find(/balance\s*(?:due)?\s*[:=£ ]*£?\s*([\d,]+(?:\.\d{1,2})?)/i);
  const name=find(/(?:customer\s*name|name)\s*[:#-]\s*([^\n]+)/i);
  const address=find(/(?:customer\s*address|address)\s*[:#-]\s*([^\n]+)/i);
- return {name,email,phone,postcode,total:total.replace(/,/g,''),address};
+ const date=find(/\b(\d{1,2}[\/.-]\d{1,2}[\/.-](?:\d{2}|\d{4}))\b/);
+ return {name,email,phone:phone.replace(/\s+/g,' ').trim(),postcode:postcode.toUpperCase(),total:total.replace(/,/g,''),deposit:deposit.replace(/,/g,''),balance:balance.replace(/,/g,''),address,date};
 }
+function parseSheetRows(raw){
+ const lines=cleanOcrText(raw).split(/\r?\n/).map(x=>x.trim()).filter(Boolean); const out=[]; const seen=new Set();
+ const roomNames=['bedroom','kitchen','lounge','living room','bathroom','toilet','dining','attic','down','front room','back room','bay'];
+ for(const line of lines){
+  const m=line.match(/^\s*(10|[1-9])\s*[.)-]?\s+(.+)$/); if(!m) continue;
+  const n=Number(m[1]); if(seen.has(n)) continue;
+  const rest=m[2]; const nums=[...rest.matchAll(/\b(\d{1,3})(?:\s*([¼½¾]|1\/8|1\/4|3\/8|1\/2|5\/8|3\/4|7\/8))?\b/g)];
+  if(nums.length<2) continue;
+  let room=''; const low=rest.toLowerCase(); for(const r of roomNames){if(low.includes(r)){room=r.replace(/\b\w/g,c=>c.toUpperCase());break;}}
+  const width=nums[0][1], widthFrac=nums[0][2]||''; const drop=nums[1][1], dropFrac=nums[1][2]||'';
+  const controls=(rest.match(/\b(?:LL|LR|RR|RL|RS|LS|L|R|LW|RW)\b/gi)||[]).map(x=>x.toUpperCase());
+  const bracket=/\b(?:FF|FACE\s*FIX|F\/F)\b/i.test(rest)?'Face Fix (FF)':(/\b(?:TOP\s*FIX|T)\b/i.test(rest)?'Top Fix (T)':'');
+  const blind=blinds.find(b=>low.includes(b.toLowerCase()))||'';
+  const colour=(rest.match(/\b(?:white|black|grey|gray|cream|beige|brown|anthracite|silver|gold)\b/i)||[])[0]||'';
+  out.push({n,room,width,widthFrac:fracValue(widthFrac),drop,dropFrac:fracValue(dropFrac),chain:controls[0]||'',wand:controls[1]||'',bracket,blind,fabric:colour,notes:rest}); seen.add(n);
+ }
+ return out;
+}
+function fracValue(v){return ({'¼':'0.25','½':'0.5','¾':'0.75','1/8':'0.125','1/4':'0.25','3/8':'0.375','1/2':'0.5','5/8':'0.625','3/4':'0.75','7/8':'0.875'})[v]||'0';}
 function applyRecognisedText(){
- const d=extractCustomerDetails($('ocrText').value);let count=0;
- const fields=[['customerName',d.name],['phone',d.phone],['email',d.email],['postcode',d.postcode],['address',d.address],['total',d.total]];
- fields.forEach(([id,value])=>{if(value){$(id).value=value;count++;}});
- $('ocrStatus').textContent=count?count+' customer detail field(s) filled. Please check and edit them before saving. Measurements, blind types and fabrics were not changed.':'Text was read, but customer fields were not clearly identified. Add labels such as Name:, Address:, Postcode:, Phone: and Total: then press Fill Customer Details Again.';
+ const raw=$('ocrText').value,d=extractCustomerDetails(raw),rows=parseSheetRows(raw);let count=0;
+ const fields=[['customerName',d.name],['phone',d.phone],['email',d.email],['postcode',d.postcode],['address',d.address],['total',d.total],['deposit',d.deposit]];
+ fields.forEach(([id,v])=>{if(v){$(id).value=v;count++;}});
+ if(d.date){const parts=d.date.split(/[\/.-]/);if(parts.length===3){let day=parts[0],month=parts[1],year=parts[2];if(year.length===2)year='20'+year;const iso=`${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;if(!isNaN(Date.parse(iso)))$('jobDate').value=iso;}}
+ if(rows.length){$('windows').innerHTML='';rows.sort((a,b)=>a.n-b.n).forEach(r=>{const data={room:r.room,width:r.width,widthFrac:r.widthFrac,drop:r.drop,dropFrac:r.dropFrac,chain:r.chain,wand:r.wand,bracket:r.bracket,blind:r.blind,fabric:r.fabric,notes:r.notes};addWindow(data);});count+=rows.length;}
+ calcBalance();
+ $('ocrStatus').textContent=count?`Scan complete: ${count} customer/payment/window item(s) filled. Please check every value, especially handwritten measurements and fractions. ${rows.length} window row(s) identified.`:'The image was scanned, but the writing could not be confidently mapped. Review the recognised text and edit the form manually.';
 }
-$('measurementPhoto').addEventListener('change',()=>{const f=$('measurementPhoto').files&&$('measurementPhoto').files[0];$('ocrStatus').textContent=f?'Photo selected: '+f.name+'. Press Read Customer Details & Total.':'No photo selected.';});
-$('readMeasurementPhoto').addEventListener('click',async()=>{const file=$('measurementPhoto').files&&$('measurementPhoto').files[0];if(!file){alert('Please take or choose a photo first.');return;}if(!window.Tesseract){$('ocrStatus').textContent='The free OCR library did not load. Check your internet connection and try again.';return;}const btn=$('readMeasurementPhoto');btn.disabled=true;$('ocrStatus').textContent='Reading customer sheet…';try{const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status&&m.progress!==undefined)$('ocrStatus').textContent=m.status+' '+Math.round(m.progress*100)+'%';}});$('ocrText').value=result.data.text||'';$('ocrTextWrap').classList.remove('hidden');applyRecognisedText();}catch(e){console.error(e);$('ocrStatus').textContent='Could not read this photo. Try a clear, straight, well-lit photo with customer details and total clearly visible.';}finally{btn.disabled=false;}});
+$('measurementPhoto').addEventListener('change',()=>{const f=$('measurementPhoto').files&&$('measurementPhoto').files[0];$('ocrStatus').textContent=f?'Photo selected: '+f.name+'. Press Scan Sheet & Fill Form.':'No photo selected.';});
+async function imageForOcr(file,rotation){const img=await createImageBitmap(file);const swap=rotation%180!==0;const scale=Math.min(2.2,Math.max(1,2400/Math.max(img.width,img.height)));const baseW=swap?img.height:img.width,baseH=swap?img.width:img.height;const c=document.createElement('canvas');c.width=Math.round(baseW*scale);c.height=Math.round(baseH*scale);const ctx=c.getContext('2d');ctx.translate(c.width/2,c.height/2);ctx.rotate(rotation*Math.PI/180);ctx.scale(scale,scale);ctx.drawImage(img,-img.width/2,-img.height/2);img.close();return c;}
+$('readMeasurementPhoto').addEventListener('click',async()=>{const file=$('measurementPhoto').files&&$('measurementPhoto').files[0];if(!file){alert('Please take or choose a photo first.');return;}if(!window.Tesseract){$('ocrStatus').textContent='OCR library did not load. Check your internet connection and try again.';return;}const btn=$('readMeasurementPhoto');btn.disabled=true;let best={confidence:-1,text:''};try{for(const rotation of [0,90,180,270]){$('ocrStatus').textContent=`Preparing and scanning photo (${rotation}°)…`;const canvas=await imageForOcr(file,rotation);const result=await Tesseract.recognize(canvas,'eng',{logger:m=>{if(m.status&&m.progress!==undefined)$('ocrStatus').textContent=`${rotation}°: ${m.status} ${Math.round(m.progress*100)}%`;},tessedit_pageseg_mode:'6'});const confidence=Number(result.data.confidence)||0;if(confidence>best.confidence)best={confidence,text:result.data.text||''};} $('ocrText').value=best.text;$('ocrTextWrap').classList.remove('hidden');applyRecognisedText();}catch(e){console.error(e);$('ocrStatus').textContent='Could not scan this photo. Try a straight, well-lit photo showing the entire sheet.';}finally{btn.disabled=false;}});
 $('applyOcrText').addEventListener('click',applyRecognisedText);
 </script>
 <script>
