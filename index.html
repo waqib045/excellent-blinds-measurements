@@ -111,24 +111,28 @@ function renderTomorrowFittingAlert(){
 }
 function renderCompletedReviewRequests(){
  const box=$("completedReviewRequests");if(!box)return;
- const completed=records.filter(r=>r.fittingCompleted).sort((a,b)=>String(b.fittingCompletedAt||b.updated||"").localeCompare(String(a.fittingCompletedAt||a.updated||"")));
- if(!completed.length){box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">0</span></div><p class="small">Completed jobs will appear here. You can send a review request later.</p>';return;}
- box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">'+completed.length+' completed</span></div>'+completed.map(r=>{
+ const completed=records.filter(r=>r.fittingCompleted&&!r.reviewRequestCompletedAt&&!r.reviewRequestDismissedAt).sort((a,b)=>String(b.fittingCompletedAt||b.updated||"").localeCompare(String(a.fittingCompletedAt||a.updated||"")));
+ if(!completed.length){box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">0 pending</span></div><p class="small">No pending review requests. Completed jobs will appear here until you send or dismiss the request.</p>';return;}
+ box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">'+completed.length+' pending</span></div>'+completed.map(r=>{
   const hasEmail=!!String(r.email||"").trim(),hasPhone=!!String(r.phone||"").trim();
-  return '<div class="review-item"><strong>'+esc(r.name||"Customer")+'</strong><p>Completed: '+esc(r.fittingCompletedAt?new Date(r.fittingCompletedAt).toLocaleDateString("en-GB"):(r.fittingDate||"Date not recorded"))+'</p><p>Email: '+esc(r.email||"Not saved")+' · Mobile: '+esc(r.phone||"Not saved")+'</p><div class="actions">'+(hasEmail?'<button type="button" class="primary" data-review-email="'+esc(r.id)+'">'+(r.reviewEmailRequestedAt?'Email requested ✓':'Send review email')+'</button>':'')+(hasPhone?'<button type="button" class="secondary" data-review-sms="'+esc(r.id)+'">'+(r.reviewSmsOpenedAt?'Open SMS again':'Send review SMS')+'</button>':'')+(!hasEmail&&!hasPhone?'<span class="small">No email or mobile number saved.</span>':'')+'</div></div>';
+  return '<div class="review-item"><strong>'+esc(r.name||"Customer")+'</strong><p>Completed: '+esc(r.fittingCompletedAt?new Date(r.fittingCompletedAt).toLocaleDateString("en-GB"):(r.fittingDate||"Date not recorded"))+'</p><p>Email: '+esc(r.email||"Not saved")+' · Mobile: '+esc(r.phone||"Not saved")+'</p><div class="actions">'+(hasEmail?'<button type="button" class="primary" data-review-email="'+esc(r.id)+'">Send review email</button>':'')+(hasPhone?'<button type="button" class="secondary" data-review-sms="'+esc(r.id)+'">Send review SMS</button>':'')+(!hasEmail&&!hasPhone?'<span class="small">No email or mobile number saved.</span>':'')+'<button type="button" class="danger" data-review-dismiss="'+esc(r.id)+'">Delete from list</button></div></div>';
  }).join("");
  box.querySelectorAll('[data-review-email]').forEach(btn=>btn.addEventListener('click',async()=>{
   const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-email'));if(!r||!String(r.email||"").trim())return;
-  if(r.reviewEmailRequestedAt){alert('A review email request was already submitted for this job. Please check the business Gmail Sent folder.');return;}
   const payload={token:SAME_DAY_EMAIL_SECRET,action:"sendReviewRequest",customer:{id:r.id,name:r.name,email:r.email}};
   btn.disabled=true;btn.textContent='Submitting…';
-  try{await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});r.reviewEmailRequestedAt=new Date().toISOString();persist();alert('The review email request has been submitted to Google Apps Script. Please check the business Gmail Sent folder to confirm it was sent.');}
+  try{await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});r.reviewEmailRequestedAt=new Date().toISOString();r.reviewRequestCompletedAt=r.reviewEmailRequestedAt;persist();alert('The review email request has been submitted. This customer has been removed from the pending review list. Please check the business Gmail Sent folder to confirm it was sent.');}
   catch(err){btn.disabled=false;btn.textContent='Send review email';alert('Could not submit the email request: '+(err&&err.message?err.message:'Unknown error'));}
  }));
  box.querySelectorAll('[data-review-sms]').forEach(btn=>btn.addEventListener('click',()=>{
   const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-sms'));if(!r||!String(r.phone||"").trim())return;
   const message='Dear '+(r.name||'Customer')+', thank you for choosing Excellent Blinds Ltd. Your blinds installation job has now been completed. We hope you are happy with our service. If you are satisfied, we would really appreciate your feedback. Please leave us a Google review here: https://g.page/r/CWZjF5xVz5mMEBM/review';
-  const number=String(r.phone).replace(/[^+\d]/g,'');r.reviewSmsOpenedAt=new Date().toISOString();persist();location.href='sms:'+number+'?body='+encodeURIComponent(message);
+  const number=String(r.phone).replace(/[^+\d]/g,'');r.reviewSmsOpenedAt=new Date().toISOString();r.reviewRequestCompletedAt=r.reviewSmsOpenedAt;persist();alert('Your SMS app will open with the review message ready. Please press Send there. This customer will be removed from the pending review list.');location.href='sms:'+number+'?body='+encodeURIComponent(message);
+ }));
+ box.querySelectorAll('[data-review-dismiss]').forEach(btn=>btn.addEventListener('click',()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-dismiss'));if(!r)return;
+  if(!confirm('Remove this customer from the Google Review Requests list? Their customer record, invoice and job will not be deleted.'))return;
+  r.reviewRequestDismissedAt=new Date().toISOString();persist();
  }));
 }
 function renderDashboard(){
