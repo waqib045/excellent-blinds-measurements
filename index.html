@@ -38,7 +38,7 @@
 <div class="card"><div class="window-head"><h2 style="margin:0">Windows / Measurements</h2><span class="small" id="windowCount">0 windows</span></div><div id="windows"></div><button class="secondary" id="addWindow">＋ Add another window</button></div>
 <div class="card"><h2>Quotation / Invoice details</h2><div class="two"><div class="field"><label>Document type</label><select id="docType"><option>Quotation</option><option>Invoice</option></select></div><div class="field"><label>Document number</label><input id="docNumber" placeholder="Optional reference"></div></div><div class="two"><div class="field"><label>Total (£)</label><input id="total" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Deposit paid (£)</label><input id="deposit" type="number" min="0" step="0.01" value="0"></div></div><div class="two"><div class="field"><label>Deposit payment date</label><input id="depositDate" type="date"></div><div class="field"><label>Payment method</label><select id="paymentMethod"><option value="">Select</option><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div></div><div class="field"><label>Balance due (£)</label><input id="balance" readonly></div><p class="hint">Balance is calculated automatically from total minus deposit.</p></div>
 <div class="card"><h2>Customer approval</h2><div class="field"><label>Customer full name</label><input id="signerName" placeholder="Type customer full name"></div></div>
-<div class="actions"><button class="primary" id="saveCustomer">Save customer &amp; measurements</button><button class="secondary" id="saveAndQuote">Save &amp; prepare customer quotation</button><button class="secondary" id="saveInvoice">Save Invoice</button><button class="secondary" id="printCurrent">Create / Print PDF</button></div><p class="hint">Records are stored in this browser on this device. Export/backup your records regularly.</p></section>
+<div class="actions"><button class="primary" id="saveAndSendQuote">Save &amp; Send Quotation</button><button class="secondary" id="saveAndSendInvoice">Save &amp; Send Invoice</button></div><p class="hint">Records are stored in this browser on this device. Export/backup your records regularly.</p></section>
 <section id="detail" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="detailBack">← Back</button><button class="secondary" id="editDetail">Edit</button><button class="secondary" id="printSaved">Create / Print PDF</button><button class="danger" id="deleteCustomer">Delete</button></div><div id="detailContent" class="card"></div><div class="card"><h2>Send quotation / invoice</h2><p class="small">Choose Email or WhatsApp. The app will create the PDF and open your phone share menu so you can send the actual attachment.</p><div class="actions"><button class="secondary" id="emailShare">Send by Email</button><button class="secondary" id="whatsappShare">Send by WhatsApp</button></div><p class="notice">On Android, choose Gmail or WhatsApp from the share menu. If your browser does not support PDF sharing, the PDF will download first and you can attach it manually.</p></div></section>
 </main><footer>Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</footer><div id="printArea" class="hidden"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -94,9 +94,8 @@ function renderTomorrowFittingAlert(){
  const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
  const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  const todayKey=key(today),tomorrowKey=key(tomorrow);
- // Show tomorrow's jobs from the day before. Keep today's and overdue jobs
- // visible on every following day until the user marks each one completed.
- const upcoming=records.filter(r=>!r.fittingCompleted&&String(r.fittingDate||"").slice(0,10)&&String(r.fittingDate||"").slice(0,10)<=tomorrowKey)
+ // Show tomorrow's jobs from the day before, and keep today's jobs visible until completed.
+ const upcoming=records.filter(r=>!r.fittingCompleted&&[todayKey,tomorrowKey].includes(String(r.fittingDate||"").slice(0,10)))
   .sort((a,b)=>(a.fittingDate||"").localeCompare(b.fittingDate||""));
  const dateLabel=tomorrow.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
  if(!upcoming.length){
@@ -104,15 +103,14 @@ function renderTomorrowFittingAlert(){
   return;
  }
  box.innerHTML='<div class="fitting-alert-head"><strong>🔔 Fitting reminders</strong><span class="fitting-alert-count">'+upcoming.length+' pending</span></div>'+upcoming.map(r=>{
-  const fittingKey=String(r.fittingDate||"").slice(0,10);
-  const fittingLabel=fittingKey===todayKey?'Today’s fitting':(fittingKey===tomorrowKey?'Tomorrow’s fitting':'Overdue fitting');
+  const isToday=String(r.fittingDate||"").slice(0,10)===todayKey;
   const templates=[
    ["Assalamu Alaikum","Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
    ["Hello","Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
    ["Traffic delay","Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience."],
    ["Running late","Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."]
   ];
-  return '<div class="fitting-alert-item"><strong>'+esc(r.name||"Customer")+'</strong><p><b>'+fittingLabel+'</b> · '+esc(r.fittingDate||"")+'</p><p>📍 '+esc(r.address||"Address not entered")+'</p><p>Postcode: '+esc(r.postcode||"Not entered")+'</p><p>Phone: '+esc(r.phone||"Not entered")+'</p><p>Fitting time: '+esc(r.fittingTime||"Not entered")+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(r.phone||"").replace(/[^+\d]/g,""))+'">Call</a><button type="button" class="secondary" data-sms-toggle="'+esc(r.id)+'">Message</button><button type="button" class="primary" data-complete-fitting="'+esc(r.id)+'">Complete</button></div><div class="fitting-sms-options hidden" data-sms-options="'+esc(r.id)+'">'+templates.map((t,i)=>'<button type="button" data-send-sms="'+esc(r.id)+'" data-template="'+i+'">'+esc(t[0])+'</button>').join("")+'</div></div>';
+  return '<div class="fitting-alert-item"><strong>'+esc(r.name||"Customer")+'</strong><p><b>'+(isToday?'Today’s fitting':'Tomorrow’s fitting')+'</b> · '+esc(r.fittingDate||"")+'</p><p>📍 '+esc(r.address||"Address not entered")+'</p><p>Postcode: '+esc(r.postcode||"Not entered")+'</p><p>Phone: '+esc(r.phone||"Not entered")+'</p><p>Fitting time: '+esc(r.fittingTime||"Not entered")+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(r.phone||"").replace(/[^+\d]/g,""))+'">Call</a><button type="button" class="secondary" data-sms-toggle="'+esc(r.id)+'">Message</button><button type="button" class="primary" data-complete-fitting="'+esc(r.id)+'">Complete</button></div><div class="fitting-sms-options hidden" data-sms-options="'+esc(r.id)+'">'+templates.map((t,i)=>'<button type="button" data-send-sms="'+esc(r.id)+'" data-template="'+i+'">'+esc(t[0])+'</button>').join("")+'</div></div>';
  }).join("");
  box.querySelectorAll("[data-complete-fitting]").forEach(btn=>btn.addEventListener("click",()=>{
   const r=records.find(x=>String(x.id)===btn.getAttribute("data-complete-fitting"));if(!r)return;
@@ -240,15 +238,30 @@ function sendSameDayInvoiceEmailRequest(r){
   body:JSON.stringify(payload)
  }).catch(err=>console.error("Same-day fitting email request failed",err));
 }
-$("saveCustomer").onclick=()=>{const r=collect();if(!r)return;const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);persist();currentId=r.id;alert("Customer and measurements saved on this device.");show("home");};$("saveAndQuote").onclick=()=>{const r=collect();if(!r)return;r.docType="Quotation";$("docType").value="Quotation";const i=records.findIndex(x=>x.id===r.id);if(i>=0)records[i]=r;else records.push(r);persist();currentId=r.id;detailId=r.id;viewRecord(r.id);};$("saveInvoice").onclick=()=>{
+async function saveAndSendDocument(kind){
  const r=collect();if(!r)return;
- r.docType="Invoice";$("docType").value="Invoice";
+ if(!String(r.email||"").trim()){
+  alert("Please enter the customer's email address before sending.");return;
+ }
+ r.docType=kind==="invoice"?"Invoice":"Quotation";
+ $("docType").value=r.docType;
  const i=records.findIndex(x=>x.id===r.id);
  if(i>=0)records[i]=r;else records.push(r);
  persist();currentId=r.id;
- sendSameDayInvoiceEmailRequest(r);
- alert("Invoice saved on this device. If the fitting is today and an email address is entered, a confirmation email request has been sent.");
- show("home");
-};
-$("printCurrent").onclick=()=>{const r=collect();if(r)printRecord(r);};$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);renderDashboard();renderList();renderDocumentLists();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+ try{
+  const blob=await createPdfBlob(r,{customerCopy:true});
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=reject;reader.readAsDataURL(blob);
+  });
+  const payload={token:SAME_DAY_EMAIL_SECRET,action:"sendDocumentEmail",documentType:r.docType,customer:{id:r.id,name:r.name,email:r.email,phone:r.phone,postcode:r.postcode,address:r.address,fittingDate:r.fittingDate,fittingTime:r.fittingTime,docNumber:r.docNumber,total:r.total,deposit:r.deposit,balance:r.balance},pdfBase64:base64,pdfFileName:`${r.docType}-${(r.name||"Customer").replace(/[^a-z0-9]+/gi,"-")}.pdf`};
+  await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  alert(`${r.docType} saved on this device. The email request has been submitted to Google Apps Script. Please check the business Gmail Sent folder to confirm delivery.`);
+  show("home");
+ }catch(err){
+  alert(`${r.docType} has been saved on this device, but the email could not be submitted: `+(err&&err.message?err.message:"Unknown error"));
+ }
+}
+$("saveAndSendQuote").onclick=()=>saveAndSendDocument("quotation");
+$("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
+$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);renderDashboard();renderList();renderDocumentLists();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
 </script></body></html>
