@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1264a3"><meta name="description" content="Excellent Blinds customer and window measurement app"><link rel="manifest" href="manifest.webmanifest"><title>Excellent Blinds Management App</title>
+<style>
+[hidden]{display:none!important}
+:root{--blue:#1264a3;--dark:#0d4776;--pale:#eaf4fc;--ink:#172433;--muted:#687787;--line:#dce5ed;--bg:#f4f7fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}header{background:#fff;padding:10px 14px;border-bottom:1px solid var(--line)}.header-inner{max-width:850px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.header-brand{display:flex;align-items:center;min-width:0}.header-brand img{display:block;width:148px;max-width:48vw;height:54px;object-fit:contain;object-position:left center}.header-search{flex:0 0 auto;background:var(--pale);color:var(--dark);padding:10px 12px;font-size:12px;border:1px solid #d4e5f3}.header-subtitle{max-width:850px;margin:3px auto 0;color:var(--muted);font-size:11px;padding-left:2px}main{max-width:850px;margin:auto;padding:15px 12px 35px}h1{font-size:20px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 10px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px;box-shadow:0 3px 12px #18334a0a}.dashboard-card{padding:11px;margin-bottom:10px}.dashboard-month{display:flex;align-items:center;gap:10px;margin-bottom:9px}.dashboard-month label{margin:0;white-space:nowrap}.dashboard-month input{min-height:37px;padding:6px 9px;max-width:190px}.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dash-tile{min-width:0;border-radius:11px;padding:10px 11px;display:flex;align-items:center;gap:9px}.dash-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:18px;font-weight:800;background:#ffffffb8}.dash-label{font-size:10px;line-height:1.2;letter-spacing:.35px;font-weight:800}.dash-number{font-size:23px;line-height:1.15;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere}.dash-meta{font-size:10px;line-height:1.3}.dash-note{font-size:10px;color:var(--muted);margin:8px 1px 0}.quote-tile{background:linear-gradient(135deg,#edf4ff,#e4edff);border:1px solid #c8d9f4;color:#245a9b}.invoice-tile{background:linear-gradient(135deg,#eaf8f0,#e0f4e8);border:1px solid #c5e6d0;color:#187344}.fitting-alert-card{border:1px solid #f0d28a;background:#fffaf0}.fitting-alert-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.reminder-toggle{margin-top:10px;width:100%;text-align:left}.fitting-alert-count{background:#fff0c2;color:#805600;border-radius:20px;padding:4px 10px;font-weight:800;font-size:12px}.fitting-alert-item{border-top:1px solid #f0dfb8;padding:10px 0 2px;margin-top:9px}.fitting-alert-item strong{display:block;margin-bottom:4px}.fitting-alert-item p{margin:3px 0;font-size:12px;color:var(--muted)}.fitting-alert-item button{margin-top:7px;padding:8px 12px;font-size:12px}.fitting-sms-options{display:grid;gap:6px;margin-top:8px}.fitting-sms-options button{width:100%;text-align:left;background:#eef5fb;color:#174e78}.review-card{border:1px solid #cbdff0;background:#f7fbff}.review-item{border-top:1px solid #dce8f2;padding:10px 0 2px;margin-top:9px}.review-item strong{display:block;margin-bottom:4px}.review-item p{margin:3px 0;font-size:12px;color:var(--muted)}.review-item .actions{margin-top:8px}.review-item button{font-size:12px;padding:9px 11px}.product-card{padding:12px}.product-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.product-total{font-size:12px;color:var(--muted)}.product-chart{width:132px;height:132px;border-radius:50%;margin:10px auto 14px;position:relative;background:conic-gradient(#5546b5 0deg 1deg,#e9edf2 1deg 360deg)}.product-chart:after{content:"";position:absolute;inset:31px;background:#fff;border-radius:50%}.product-legend{display:grid;gap:0}.product-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.product-row:last-child{border-bottom:0}.product-name{display:flex;align-items:center;gap:8px;min-width:0}.product-dot{width:10px;height:10px;border-radius:3px;flex:0 0 10px}.product-name span:last-child{overflow-wrap:anywhere}.product-count{color:var(--muted);white-space:nowrap}.product-money{font-weight:700;text-align:right;white-space:nowrap}.product-empty{font-size:12px;color:var(--muted);padding:10px 0}.product-foot{display:flex;justify-content:space-between;gap:8px;font-weight:700;padding-top:10px;border-top:1px solid var(--line);font-size:13px}@media(max-width:390px){.product-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.product-money{grid-column:2}.product-count{grid-column:2;grid-row:1}}label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}input,select,textarea{width:100%;min-height:44px;border:1px solid #cbd7e1;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:70px;resize:vertical}.field{margin-bottom:11px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:var(--pale);color:var(--dark)}.danger{background:#fff0f0;color:#ad2525}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.window{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fbfdff}.window-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}.small,.hint{font-size:12px;color:var(--muted)}.hint{margin:5px 0 0}.saved-item{padding:12px 0;border-bottom:1px solid var(--line)}.job-status{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap}.job-status.completed{background:#e6f7ed;color:#167343;border:1px solid #bfe6cd}.job-status.pending{background:#fff5dc;color:#8a5b00;border:1px solid #f0d99d}.job-status-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.job-status-actions button{font-size:12px;padding:8px 11px}
+.doc-accordion{background:#fff;border:1px solid var(--line);border-radius:13px;margin:0 0 10px;box-shadow:0 3px 12px #18334a0a;overflow:hidden}.doc-accordion summary{list-style:none;cursor:pointer;padding:14px 15px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px}.doc-accordion summary::-webkit-details-marker{display:none}.doc-accordion summary:after{content:"＋";font-size:20px;color:var(--blue)}.doc-accordion[open] summary:after{content:"−"}.doc-accordion .doc-list{padding:0 14px 12px}.doc-accordion.search-accordion summary{color:#34495e;background:#f4f7fa}.doc-accordion.quote-accordion summary{color:#245a9b;background:#f1f6ff}.doc-accordion.invoice-accordion summary{color:#187344;background:#effaf3}.saved-item:last-child{border:0}.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;background:var(--pale);color:var(--dark);padding:4px 9px;font-size:11px;font-weight:700}.signature-box{border:1px solid #111;border-radius:10px;background:#000;overflow:hidden}.signature-box canvas{display:block;width:100%;height:150px;touch-action:none}.signature-actions{display:flex;justify-content:flex-end;padding:7px;background:#17202a}.signature-actions button{padding:7px 11px}.notice{background:#fff8e8;border:1px solid #f0d99d;border-radius:10px;padding:10px;font-size:12px;color:#70551b;margin-top:10px}footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}@media(max-width:520px){.two{grid-template-columns:1fr}.dash-grid{grid-template-columns:1fr 1fr;gap:7px}.dash-tile{padding:9px 8px;gap:7px}.dash-icon{width:29px;height:29px;flex-basis:29px;font-size:16px}.dash-number{font-size:20px}.dash-label{font-size:9px}.dash-meta{font-size:9px}.dashboard-month{gap:7px}.dashboard-month input{max-width:none;flex:1}.actions button{min-width:100%}}@media(max-width:350px){.dash-grid{grid-template-columns:1fr}}@media print{body{background:#fff}header,main,footer{display:none!important}#printArea{display:block!important}}
+
+.product-card{background:linear-gradient(145deg,#ffffff 0%,#f5f8fc 100%);border:1px solid #dbe5ef;box-shadow:0 8px 24px rgba(30,55,90,.07)}
+.product-head h2{font-size:17px;letter-spacing:-.2px}
+.product-chart{width:154px;height:154px;margin:14px auto 18px;box-shadow:0 5px 18px rgba(30,45,80,.10)}
+.product-chart:after{inset:37px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px rgba(120,140,165,.12)}
+.product-row{grid-template-columns:minmax(0,1fr) 48px minmax(78px,auto);gap:8px;padding:10px 2px;font-size:13px}
+.product-dot{width:11px;height:11px;flex-basis:11px;border-radius:4px}
+.product-count{font-weight:700;color:var(--ink)}
+.product-money{font-size:13px}
+.product-foot{margin-top:4px;padding:12px 2px 2px;font-size:13px}
+@media(max-width:430px){.product-card{padding:13px}.product-chart{width:142px;height:142px}.product-chart:after{inset:34px}.product-row{grid-template-columns:minmax(0,1fr) 42px minmax(78px,auto);gap:6px;font-size:12px}.product-money{font-size:12px}}
+
+
+.product-toggle{min-width:34px;width:34px;height:32px;padding:0;font-size:20px;line-height:1;border-radius:9px;display:grid;place-items:center;flex:0 0 34px}
+.top-appointment-alert{display:grid;gap:10px;margin:12px 0}.top-alert-panel{border-radius:14px;padding:14px;box-shadow:0 5px 16px #18334a12}.top-alert-panel h2{margin:0;font-size:16px}.top-alert-panel p{margin:5px 0;color:inherit}.top-fit-alert{border:1px solid #b91c1c;background:linear-gradient(135deg,#b91c1c,#e03131);color:#fff}.top-measure-alert{border:1px solid #16804a;background:linear-gradient(135deg,#087443,#15965b);color:#fff}.top-alert-panel button{background:#fff;padding:8px 11px}.top-fit-alert button{color:#991b1b}.top-measure-alert button{color:#08613a}.top-alert-details{margin-top:10px;border-top:1px solid #ffffff70;padding-top:8px}.top-alert-item{padding:8px 0;border-bottom:1px solid #ffffff55}.top-alert-item:last-child{border-bottom:0}.home-action-row{display:flex;gap:9px;flex-wrap:wrap}.home-action-row button{flex:1;min-width:145px}.measurement-card{border:1px solid #c9dced;background:#f8fbff}.measurement-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.measurement-head h2{margin:0}.measurement-head button{padding:8px 12px}.measurement-item{border-top:1px solid #dce8f2;padding:10px 0 2px;margin-top:9px}.measurement-item p{margin:3px 0;font-size:12px;color:var(--muted)}.measurement-item .actions{margin-top:8px}.measurement-item button{font-size:12px;padding:9px 10px}.measurement-reminder{background:#fff8e8;border:1px solid #f0d99d;border-radius:9px;padding:8px;margin-top:7px;font-size:12px;color:#70551b}.measurement-sms-options{display:grid;gap:6px;margin-top:8px}.measurement-sms-options button{width:100%;text-align:left;background:#eef5fb;color:#174e78}@media(max-width:520px){.measurement-head{align-items:flex-start}.measurement-head button{flex:0 0 auto}.measurement-item .actions button{min-width:100%}}
+.measurement-blind-accordion{border:1px solid #c9dced;background:#fff;border-radius:10px;padding:0 11px;margin:0 0 12px}.measurement-blind-accordion summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:700;color:var(--dark);display:flex;align-items:center;justify-content:space-between;gap:8px}.measurement-blind-accordion summary::-webkit-details-marker{display:none}.measurement-blind-accordion summary:after{content:"＋";font-size:18px;color:var(--blue)}.measurement-blind-accordion[open] summary:after{content:"−"}.measurement-blind-accordion summary .small{font-weight:400;text-align:right}
+</style></head>
+<body>
+<header><div class="header-inner"><div class="header-brand"><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"></div><button type="button" class="header-search" id="headerSearch">🔎 Find Customer</button></div><p class="header-subtitle">Customer &amp; Window Measurements Management</p></header>
+<main>
+<section id="home"><div class="card new-customer-card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><div class="home-action-row"><button class="primary" id="newCustomer">＋ New Customer</button><button class="secondary" type="button" id="openMeasurementAppointments">📏 Measurement Appointment</button></div></div><div class="top-appointment-alert" id="topAppointmentAlert" aria-live="polite"></div><div class="card fitting-alert-card" id="tomorrowFittingAlert" aria-live="polite"></div>
+<div class="card" id="cloudBackupCard"><h2>☁️ Cloud Backup &amp; Restore</h2><p class="small">Your customer records, measurements, quotations, invoices and measurement appointments are copied to your private Google Drive backup.</p><div class="actions"><button type="button" class="secondary" id="backupNowBtn">Back up now</button><button type="button" class="secondary" id="restoreBackupBtn">Restore latest backup</button></div><p class="hint" id="backupStatus" aria-live="polite">Automatic backup sync is ready.</p><p class="hint">Daily backup runs shortly after midnight. Restore only happens when you press the button.</p></div>
+<div class="card review-card" id="completedReviewRequests" aria-live="polite"></div><h1>Sales Overview</h1>
+<div class="card dashboard-card"><div class="dashboard-month"><label for="dashboardMonth">Monthly overview</label><input id="dashboardMonth" type="month"></div>
+<div class="dash-grid">
+<div class="dash-tile quote-tile"><div class="dash-icon" aria-hidden="true">▤</div><div><div class="dash-label">QUOTATIONS</div><div class="dash-number" id="quoteCount">0</div><div class="dash-meta" id="quoteCustomers">0 customers</div></div></div>
+<div class="dash-tile invoice-tile"><div class="dash-icon" aria-hidden="true">£</div><div><div class="dash-label">INVOICED SALES</div><div class="dash-number" id="salesTotal">£0.00</div><div class="dash-meta" id="invoiceCount">0 invoices · 0 customers</div></div></div>
+</div><p class="dash-note">Totals are based on quotations and invoices saved in this app.</p></div>
+<div class="card product-card"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><div style="display:flex;align-items:center;gap:8px"><span class="pill" id="productPeriod">This month</span><button type="button" class="secondary product-toggle" id="productBreakdownToggle" aria-expanded="false" aria-controls="productBreakdownContent" aria-label="Expand blind sales breakdown">＋</button></div></div><div id="productBreakdownContent" class="hidden"><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div></div>
+<details class="doc-accordion search-accordion" id="searchAccordion"><summary><span>Find a Customer / Search Records</span></summary><div class="doc-list"><div class="field"><label>Customer name</label><input id="filterName" placeholder="Enter customer name"></div><div class="field"><label>Postcode</label><input id="filterPostcode" placeholder="Enter postcode"></div><div class="two"><div class="field"><label>From date</label><input id="filterFrom" type="date"></div><div class="field"><label>To date</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="primary" id="searchRecords" type="button">Search records</button><button class="secondary" id="clearFilters" type="button">Clear filters</button></div><p class="hint">Enter any one detail, such as customer name, postcode, job date or fitting date, then press Search.</p><div id="resultCount" class="small"></div><div id="savedList"><p class="small">Enter search details to find a customer.</p></div></div></details>
+<details class="doc-accordion quote-accordion"><summary><span>Saved Quotations</span><span class="pill" id="savedQuoteCount">0</span></summary><div class="doc-list" id="savedQuotesList"><p class="small">No saved quotations.</p></div></details>
+<details class="doc-accordion invoice-accordion"><summary><span>Saved Invoices · Completed Jobs</span><span class="pill" id="savedInvoiceCount">0</span></summary><div class="doc-list" id="savedInvoicesList"><p class="small">No saved invoices.</p></div></details>
+</section>
+<section id="measurementPage" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="measurementBackHome" type="button">← Back to Dashboard</button></div><h1>📏 Measurement Appointments</h1><div class="card measurement-card hidden" id="measurementAppointmentsCard"><div class="measurement-head"><div><h2>📏 Measurement appointments</h2><p class="small">Book and manage customer measurement visits.</p></div><button type="button" class="secondary" id="toggleMeasurementForm">＋ Add</button></div><div id="measurementFormWrap" class="hidden"><div class="field"><label>Customer name *</label><input id="measurementName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Email address</label><input id="measurementEmail" type="email" placeholder="customer@email.com"></div><div class="field"><label>Phone number</label><input id="measurementPhone" type="tel" placeholder="07..."></div></div><div class="field"><label>Full property address</label><textarea id="measurementAddress" rows="2" placeholder="House number, street name, town / city"></textarea></div><div class="two"><div class="field"><label>Postcode</label><input id="measurementPostcode" placeholder="Postcode"></div><div class="field"><label>Measurement date *</label><input id="measurementDate" type="date"></div></div><div class="field"><label>Custom time *</label><input id="measurementTime" placeholder="e.g. 10:30 AM"></div><details class="measurement-blind-accordion"><summary>🪟 Blind type <span class="small">Select the customer's preferred blind</span></summary><div class="field" style="margin:10px 0 0"><label for="measurementBlindType">Which blind does the customer need?</label><select id="measurementBlindType"><option value="">Not decided yet</option><option>Vertical Blinds</option><option>Roller Blinds</option><option>Wood Venetian Blinds</option><option>Real Wood Venetian Blinds</option><option>Aluminium Venetian Blinds</option><option>Perfect Fit Blinds</option><option>Pleated Perfect Fit Blinds</option><option>Pleated Blinds</option><option>Skylight / Velux Blinds</option><option>Day &amp; Night Blinds</option><option>Roman Blinds</option><option>Conservatory Blinds</option><option>Chainless Vertical Blinds</option><option>Wand Operated Vertical Blinds</option><option>Multiple Blind Types / Whole Property</option><option>Other</option></select></div></details><div class="actions"><button type="button" class="primary" id="saveMeasurement">Save measurement appointment</button><button type="button" class="secondary" id="cancelMeasurement">Cancel</button></div><p class="hint">A reminder will appear in this app one day before the appointment and on the appointment day.</p></div><div id="measurementAppointmentsList"></div></div></section>
+<section id="editor" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="backHome">← Back</button></div><h1 id="formTitle">New Customer</h1>
+<div class="card"><h2>Customer details</h2><div class="field"><label>Customer name *</label><input id="customerName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Telephone / WhatsApp</label><input id="phone" type="tel" placeholder="07..."></div><div class="field"><label>Email address</label><input id="email" type="email" placeholder="customer@email.com"></div></div><div class="field"><label>Postcode</label><input id="postcode" placeholder="Postcode"></div><div class="field"><label>Customer address</label><textarea id="address" placeholder="Full address"></textarea></div><div class="two"><div class="field"><label>Date</label><input id="jobDate" type="date"></div><div class="field"><label>Fitting date</label><input id="fittingDate" type="date"></div></div><div class="two"><div class="field"><label>Appointment time given to customer</label><select id="fittingTime"><option value="">Select appointment time</option><option>9:00 AM – 12:00 PM</option><option>12:00 PM – 3:00 PM</option><option>3:00 PM – 6:00 PM</option><option>Custom Time</option></select></div><div class="field hidden" id="customFittingTimeWrap"><label>Enter custom time</label><input id="customFittingTime" placeholder="e.g. 10:30 AM – 11:30 AM"></div></div></div>
+<div class="card"><div class="window-head"><h2 style="margin:0">Windows / Measurements</h2><span class="small" id="windowCount">0 windows</span></div><div id="windows"></div><button class="secondary" id="addWindow">＋ Add another window</button></div>
+<div class="card"><h2>Quotation / Invoice details</h2><div class="two"><div class="field"><label>Document type</label><select id="docType"><option>Quotation</option><option>Invoice</option></select></div><div class="field"><label>Document number</label><input id="docNumber" placeholder="Optional reference"></div></div><div class="two"><div class="field"><label>Total (£)</label><input id="total" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Deposit paid (£)</label><input id="deposit" type="number" min="0" step="0.01" value="0"></div></div><div class="two"><div class="field"><label>Deposit payment date</label><input id="depositDate" type="date"></div><div class="field"><label>Payment method</label><select id="paymentMethod"><option value="">Select</option><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div></div><div class="field"><label>Balance due (£)</label><input id="balance" readonly></div><p class="hint">Balance is calculated automatically from total minus deposit.</p></div>
+<div class="card"><h2>Customer approval</h2><div class="field"><label>Customer full name</label><input id="signerName" placeholder="Type customer full name"></div></div>
+<div class="actions"><button class="primary" id="saveChanges" type="button" hidden>Done</button><button class="primary" id="saveAndSendQuote" type="button">Save &amp; Send Quotation</button><button class="secondary" id="saveAndSendInvoice" type="button">Save &amp; Send Invoice</button></div><p class="hint">Records are stored in this browser on this device. Export/backup your records regularly.</p></section>
+<section id="detail" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="detailBack">← Back</button><button class="secondary" id="editDetail">Edit</button><button class="secondary" id="printSaved">Create / Print PDF</button><button class="danger" id="deleteCustomer">Delete</button></div><div id="detailContent" class="card"></div><div class="card"><h2>Send quotation / invoice</h2><p class="small">Choose Email or WhatsApp. The app will create the PDF and open your phone share menu so you can send the actual attachment.</p><div class="actions"><button class="secondary" id="emailShare">Send by Email</button><button class="secondary" id="whatsappShare">Send by WhatsApp</button></div><p class="notice">On Android, choose Gmail or WhatsApp from the share menu. If your browser does not support PDF sharing, the PDF will download first and you can attach it manually.</p></div></section>
+</main><footer>Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</footer><div id="printArea" class="hidden"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+</script>
+<script>
+const rooms=["Front Bedroom","Back Bedroom","Bay Window","Toilet","Bathroom","Attic Front","Attic Back","Back Room","Living Room","Kitchen","Dining Room","Other"];
+const blinds=["Vertical Blinds","Roller Blinds","Day night blinds","Perfect fit blinds","Wooden blinds","Pleated Perfect Fit blinds","Pleated Blinds","Roman Blinds","Velux Blinds","Chainless Vertical Blinds","Walded Vertical Blinds","Aluminium Venetian Blinds","Real Wooden Blinds"];
+const fractions=[["0","0"],["0.125","1/8"],["0.25","1/4"],["0.375","3/8"],["0.5","1/2"],["0.625","5/8"],["0.75","3/4"],["0.875","7/8"]];
+const chainOptions=["LL","LR","RR","RL","RS","LS"];
+let records=JSON.parse(localStorage.getItem("excellentBlindsRecords")||"[]"),currentId=null,detailId=null,signatureDirty=false;
+function show(which){["home","editor","detail","measurementPage"].forEach(x=>$(x).classList.toggle("hidden",x!==which));}
+function options(arr){return arr.map(x=>`<option>${x}</option>`).join("");}function fracOptions(){return fractions.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");}
+function addWindow(data={}){const wrap=document.createElement("div");wrap.className="window";wrap.innerHTML=`<div class="window-head"><span>Window</span><button type="button" class="danger remove">Remove</button></div><div class="two"><div class="field"><label>Area / Room / Direction</label><input class="room" type="text" placeholder="e.g. Bay Window Left, Middle, Right"></div><div class="field"><label>Blind type</label><select class="blind">${options(blinds)}</select></div></div><div class="two"><div class="field"><label>Width (inches)</label><div class="two"><input class="width" type="number" min="0" step="1" placeholder="Whole inches"><select class="widthFrac">${fracOptions()}</select></div></div><div class="field"><label>Drop (inches)</label><div class="two"><input class="drop" type="number" min="0" step="1" placeholder="Whole inches"><select class="dropFrac">${fracOptions()}</select></div></div></div><div class="two"><div class="field"><label>Size type</label><select class="measure"><option>Recess Size</option><option>Exact Size</option></select></div><div class="field"><label>Quantity</label><input class="qty" type="number" min="1" value="1"></div></div><div class="field"><label>Fabric / Colour / Style</label><input class="fabric" placeholder="Enter fabric name, colour or style"></div><div class="field slatWrap hidden"><label>Slat Size</label><select class="slatSize"><option value="">Select slat size</option></select></div><div class="field railWrap hidden"><label>Vertical Blind Headrail Colour</label><select class="railColour"><option value="">Select headrail colour</option><option>White</option><option>Brown</option><option>Anthracite</option><option>Black</option></select></div><div class="field frameWrap hidden"><label>Perfect Fit Frame Colour</label><select class="frameColour"><option value="">Select frame colour</option><option>White</option><option>Black</option><option>Anthracite</option><option>Brown</option></select></div><div class="field rollerColourWrap hidden"><label>Roller Blind Bracket & Side Chain Colour</label><select class="rollerColour"><option value="">Select colour</option><option>White</option><option>Black</option><option>Anthracite</option></select></div><div class="field chainMaterialWrap hidden"><label>Chain Type</label><select class="chainMaterial"><option value="">Select chain type</option><option>Standard Plastic Chain</option><option>Chrome Chain</option></select></div><div class="field chromeColourWrap hidden"><label>Chrome Chain Colour</label><select class="chromeColour"><option value="">Select chrome colour</option><option>Black</option><option>Silver</option><option>Gold</option></select></div><div class="field woodWrap hidden"><label>Wood Venetian option</label><select class="tape"><option value="">Select</option><option>Without Tape</option><option>With Tape</option></select></div><div class="two"><div class="field controlWrap"><label class="controlLabel">Control</label><select class="chain"><option value="">Select</option></select></div><div class="field wandWrap hidden"><label>Wand Control</label><select class="wand"><option value="">Select</option><option>LW</option><option>RW</option></select></div></div><div class="two"><div class="field bracketWrap"><label>Bracket</label><select class="bracket"><option value="">Select</option><option>Top Fix (T)</option><option>Face Fix (FF)</option></select></div><div class="field"><label>Price (£)</label><input class="price" type="number" min="0" step="0.01" placeholder="0.00"></div></div><div class="field"><label>Comments / Notes</label><textarea class="notes" placeholder="Any extra details"></textarea></div>`;
+$("windows").appendChild(wrap);const blind=wrap.querySelector(".blind"),ctrl=wrap.querySelector(".chain"),wandWrap=wrap.querySelector(".wandWrap"),woodWrap=wrap.querySelector(".woodWrap"),label=wrap.querySelector(".controlLabel");function setControl(){const roller=blind.value==="Roller Blinds";const dayNight=blind.value==="Day night blinds";const roman=blind.value==="Roman Blinds";const simpleChain=roller||dayNight||roman;const wood=["Wooden blinds","Real Wooden Blinds"].includes(blind.value);const controlWrap=wrap.querySelector(".controlWrap");const bracketWrap=wrap.querySelector(".bracketWrap");controlWrap.classList.toggle("hidden",wood);wandWrap.classList.toggle("hidden",wood||roller||dayNight||roman);bracketWrap.classList.toggle("hidden",wood||roller);if(wood){ctrl.value="";wrap.querySelector(".wand").value="";wrap.querySelector(".bracket").value="";}const slat=wrap.querySelector(".slatSize");const slatWrap=wrap.querySelector(".slatWrap");slatWrap.classList.toggle("hidden",!wood);if(wood){const choices=blind.value==="Real Wooden Blinds"?["25mm","35mm","50mm"]:["35mm","50mm"];const previous=slat.value;slat.innerHTML='<option value="">Select slat size</option>'+choices.map(x=>`<option>${x}</option>`).join("");if(choices.includes(previous))slat.value=previous;}else{slat.value="";}const vertical=["Vertical Blinds","Chainless Vertical Blinds","Walded Vertical Blinds"].includes(blind.value);const perfect=["Perfect fit blinds","Pleated Perfect Fit blinds"].includes(blind.value);bracketWrap.classList.toggle("hidden",wood||roller);if(wood||roller)wrap.querySelector(".bracket").value="";label.textContent=simpleChain?"Control (L / R)":"Chain & Cord Control";ctrl.innerHTML='<option value="">Select</option>'+(simpleChain?'<option>L</option><option>R</option>':chainOptions.map(x=>`<option>${x}</option>`).join(""));wandWrap.classList.toggle("hidden",wood||simpleChain);woodWrap.classList.toggle("hidden",!wood);wrap.querySelector(".railWrap").classList.toggle("hidden",!vertical);wrap.querySelector(".frameWrap").classList.toggle("hidden",!perfect);wrap.querySelector(".rollerColourWrap").classList.toggle("hidden",!roller);wrap.querySelector(".chainMaterialWrap").classList.toggle("hidden",!simpleChain);const chrome=wrap.querySelector(".chainMaterial").value==="Chrome Chain";wrap.querySelector(".chromeColourWrap").classList.toggle("hidden",!simpleChain||!chrome);if(!wood)wrap.querySelector(".tape").value="";if(!vertical)wrap.querySelector(".railColour").value="";if(!perfect)wrap.querySelector(".frameColour").value="";if(!roller)wrap.querySelector(".rollerColour").value="";if(!simpleChain){wrap.querySelector(".chainMaterial").value="";wrap.querySelector(".chromeColour").value="";}}
+blind.addEventListener("change",setControl);wrap.querySelector(".chainMaterial").addEventListener("change",setControl);const vals=["room","blind","width","widthFrac","drop","dropFrac","measure","qty","fabric","slatSize","railColour","frameColour","rollerColour","chainMaterial","chromeColour","tape","chain","wand","bracket","price","notes"];for(const k of vals)if(data[k]!==undefined)wrap.querySelector("."+k).value=data[k];setControl();if(data.chain)ctrl.value=data.chain;if(data.wand)wrap.querySelector(".wand").value=data.wand;wrap.querySelector(".remove").onclick=()=>{wrap.remove();renumber();};renumber();}
+function renumber(){$("windows").querySelectorAll(".window-head span").forEach((e,i)=>e.textContent="Window "+(i+1));$("windowCount").textContent=$("windows").children.length+" windows";}
+function setupSignature(){return {clear:()=>{},data:()=>"",load:()=>{}};}
+const sig=setupSignature();
+function clearForm(){currentId=null;["customerName","phone","email","postcode","address","fittingDate","customFittingTime","docNumber","total","signerName","depositDate"].forEach(k=>$(k).value="");$("jobDate").value=new Date().toISOString().slice(0,10);$("deposit").value="0";$("paymentMethod").value="";$("docType").value="Quotation";$("fittingTime").value="";$("customFittingTimeWrap").classList.add("hidden");$("windows").innerHTML="";addWindow();$("formTitle").textContent="New Customer";$("saveChanges").hidden=true;$("saveChanges").disabled=false;$("saveChanges").textContent="Done";$("saveAndSendQuote").hidden=false;$("saveAndSendInvoice").hidden=false;sig.clear();signatureDirty=false;calcBalance();}
+function calcBalance(){const t=Number($("total").value)||0,d=Number($("deposit").value)||0;$("balance").value=Math.max(0,t-d).toFixed(2);}
+function collect(){const name=$("customerName").value.trim();if(!name){alert("Please enter the customer name.");return null;}const windows=[...$("windows").children].map(el=>{const o={};["room","blind","width","widthFrac","drop","dropFrac","measure","qty","fabric","railColour","frameColour","rollerColour","tape","chain","wand","bracket","price","notes"].forEach(k=>o[k]=el.querySelector("."+k).value.trim());return o;});const old=records.find(x=>x.id===currentId);return{id:currentId||String(Date.now()),name,phone:$("phone").value.trim(),email:$("email").value.trim(),postcode:$("postcode").value.trim(),address:$("address").value.trim(),jobDate:$("jobDate").value,fittingDate:$("fittingDate").value,fittingTime:$("fittingTime").value==="Custom Time"?$("customFittingTime").value.trim():$("fittingTime").value,docType:$("docType").value,docNumber:$("docNumber").value.trim(),total:$("total").value,deposit:$("deposit").value,depositDate:$("depositDate").value,paymentMethod:$("paymentMethod").value,balance:$("balance").value,signerName:$("signerName").value.trim(),signature:signatureDirty?sig.data():(old?.signature||""),fittingCompleted:!!old?.fittingCompleted,windows,updated:new Date().toISOString()};}
+function persist(){
+ localStorage.setItem("excellentBlindsRecords",JSON.stringify(records));
+ renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();
+ // Keep the reminder sheet in step with the saved customer records, including edited fitting dates.
+ syncAllReminderRecords();
+ queueCloudBackup();
+}
+function money(v){return "£"+(Number(v)||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function renderTomorrowFittingAlert(){
+ const box=$("tomorrowFittingAlert");if(!box)return;
+ const today=new Date();today.setHours(0,0,0,0);
+ const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const todayKey=key(today),tomorrowKey=key(tomorrow);
+ const upcoming=records.filter(r=>!r.fittingCompleted&&[todayKey,tomorrowKey].includes(String(r.fittingDate||"").slice(0,10)))
+  .sort((a,b)=>(a.fittingDate||"").localeCompare(b.fittingDate||""));
+ if(!upcoming.length){
+  box.innerHTML='<div class="fitting-alert-head"><strong>🔔 Fitting reminders</strong><span class="fitting-alert-count">0 pending</span></div><p class="small">No pending fittings for today or tomorrow.</p>';
+  return;
+ }
+ const details=upcoming.map(r=>{
+  const isToday=String(r.fittingDate||"").slice(0,10)===todayKey;
+  const templates=[
+   ["Assalamu Alaikum","Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
+   ["Hello","Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
+   ["Traffic delay","Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience."],
+   ["Running late","Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."]
+  ];
+  return '<div class="fitting-alert-item"><strong>'+esc(r.name||"Customer")+'</strong><p><b>'+(isToday?'Today’s fitting':'Tomorrow’s fitting')+'</b> · '+esc(r.fittingDate||"")+'</p><p>📍 '+esc(r.address||"Address not entered")+'</p><p>Postcode: '+esc(r.postcode||"Not entered")+'</p><p>Phone: '+esc(r.phone||"Not entered")+'</p><p>Fitting time: '+esc(r.fittingTime||"Not entered")+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(r.phone||"").replace(/[^+\d]/g,""))+'">Call</a><button type="button" class="secondary" data-sms-toggle="'+esc(r.id)+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([r.address,r.postcode].filter(Boolean).join(", ")||r.postcode||"")+'">Navigation</a><button type="button" class="primary" data-complete-fitting="'+esc(r.id)+'">Complete</button></div><div class="fitting-sms-options hidden" data-sms-options="'+esc(r.id)+'">'+templates.map((t,i)=>'<button type="button" data-send-sms="'+esc(r.id)+'" data-template="'+i+'">'+esc(t[0])+'</button>').join("")+'</div></div>';
+ }).join("");
+ box.innerHTML='<div class="fitting-alert-head"><strong>🔔 Fitting reminders</strong><span class="fitting-alert-count">'+upcoming.length+' pending</span></div><button type="button" class="secondary reminder-toggle" id="toggleFittingReminderDetails">View details ＋</button><div id="fittingReminderDetails" class="hidden">'+details+'</div>';
+ $("toggleFittingReminderDetails").onclick=()=>{const d=$("fittingReminderDetails");d.classList.toggle("hidden");$("toggleFittingReminderDetails").textContent=d.classList.contains("hidden")?"View details ＋":"Hide details −";};
+ box.querySelectorAll("[data-complete-fitting]").forEach(btn=>btn.addEventListener("click",()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute("data-complete-fitting"));if(!r)return;
+  r.fittingCompleted=true;r.fittingCompletedAt=new Date().toISOString();persist();renderDocumentLists();renderTopAppointmentAlert();renderCompletedReviewRequests();renderTomorrowFittingAlert();
+ }));
+ box.querySelectorAll("[data-sms-toggle]").forEach(btn=>btn.addEventListener("click",()=>{
+  const panel=box.querySelector('[data-sms-options="'+CSS.escape(btn.getAttribute("data-sms-toggle"))+'"]');
+  if(panel)panel.classList.toggle("hidden");
+ }));
+ const smsTemplates=[
+  "Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
+  "Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
+  "Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience.",
+  "Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."
+ ];
+ box.querySelectorAll("[data-send-sms]").forEach(btn=>btn.addEventListener("click",()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute("data-send-sms"));if(!r||!String(r.phone||"").trim()){alert("No customer phone number is saved for this job.");return;}
+  const number=String(r.phone).replace(/[^+\d]/g,"");
+  location.href='sms:'+number+'?body='+encodeURIComponent(smsTemplates[Number(btn.getAttribute("data-template"))]||smsTemplates[1]);
+ }));
+}
+function renderTopAppointmentAlert(){
+ const box=$("topAppointmentAlert");if(!box)return;
+ const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const tk=key(today),yk=key(tomorrow);
+ const fits=records.filter(r=>!r.fittingCompleted&&[tk,yk].includes(String(r.fittingDate||"").slice(0,10))).map(r=>({id:r.id,kind:"Fitting",name:r.name||"Customer",date:r.fittingDate,time:r.fittingTime,address:r.address||"",postcode:r.postcode||"",phone:r.phone||"",email:r.email||""}));
+ const measures=measurementAppointments.filter(x=>!x.completed&&!x.dismissed&&[tk,yk].includes(String(x.date||""))).map(x=>({id:x.id,kind:"Measurement",name:x.name||"Customer",date:x.date,time:x.time,address:x.address||"",postcode:x.postcode||"",phone:x.phone||"",email:x.email||""}));
+ const makePanel=(kind,items,cls,icon,label)=>{
+  if(!items.length)return '';
+  const id=kind.toLowerCase()+"TopDetails",btnId="toggle"+kind+"TopDetails";
+  const detail=items.map(a=>'<div class="top-alert-item"><strong>'+esc(a.name)+'</strong><p>'+(String(a.date)===tk?'Today':'Tomorrow')+' · '+esc(a.date||'')+' · '+esc(a.time||'Time not set')+'</p><p>📍 '+esc(a.address||'')+' '+esc(a.postcode||'')+'</p><p>Phone: '+esc(a.phone||'Not entered')+' · Email: '+esc(a.email||'Not entered')+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(a.phone||'').replace(/[^+\\d]/g,''))+'">Call</a><button type="button" class="secondary" data-top-message="'+esc(a.id)+'" data-top-kind="'+kind+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([a.address,a.postcode].filter(Boolean).join(', ')||a.postcode||'')+'">Navigation</a><button type="button" class="primary" data-top-complete="'+esc(a.id)+'" data-top-kind="'+kind+'">Complete</button></div></div>').join('');
+  return '<section class="top-alert-panel '+cls+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>'+icon+' '+label+'</h2><strong>'+items.length+' due</strong></div><p>'+items.length+' '+(items.length===1?'appointment':'appointments')+' · Today and tomorrow</p><button type="button" id="'+btnId+'">View details ＋</button><div class="top-alert-details hidden" id="'+id+'">'+detail+'</div></section>';
+ };
+ box.innerHTML=makePanel('Fitting',fits,'top-fit-alert','🔧','Fitting appointments')+makePanel('Measurement',measures,'top-measure-alert','📏','Measurement appointments');
+ ['Fitting','Measurement'].forEach(kind=>{const btn=$("toggle"+kind+"TopDetails");if(btn)btn.onclick=()=>{const d=$(kind.toLowerCase()+"TopDetails");d.classList.toggle('hidden');btn.textContent=d.classList.contains('hidden')?'View details ＋':'Hide details −';};});
+ box.querySelectorAll('[data-top-complete]').forEach(btn=>btn.onclick=()=>{
+  const id=btn.dataset.topComplete,kind=btn.dataset.topKind;
+  if(kind==='Fitting'){const r=records.find(x=>String(x.id)===String(id));if(r){r.fittingCompleted=true;r.fittingCompletedAt=new Date().toISOString();persist();renderDocumentLists();renderCompletedReviewRequests();renderTomorrowFittingAlert();}}
+  else {const a=measurementAppointments.find(x=>String(x.id)===String(id));if(a){a.completed=true;a.completedAt=new Date().toISOString();saveMeasurementAppointments();}}
+  renderTopAppointmentAlert();
+ });
+ box.querySelectorAll('[data-top-message]').forEach(btn=>btn.onclick=()=>{
+  const kind=btn.dataset.topKind,id=btn.dataset.topMessage;
+  const a=kind==='Fitting'?records.find(x=>String(x.id)===String(id)):measurementAppointments.find(x=>String(x.id)===String(id));
+  if(!a||!String(a.phone||'').trim()){alert('No customer phone number is saved.');return;}
+  const number=String(a.phone).replace(/[^+\\d]/g,'');
+  const message=kind==='Measurement'?'Assalamu Alaikum, this is Excellent Blinds. I am on my way to measure your windows.':'Assalamu Alaikum, this is Excellent Blinds. I am on my way for your fitting appointment.';
+  location.href='sms:'+number+'?body='+encodeURIComponent(message);
+ });
+}
+let measurementAppointments=JSON.parse(localStorage.getItem("excellentBlindsMeasurementAppointments")||"[]");
+function saveMeasurementAppointments(){localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));renderMeasurementAppointments();renderTopAppointmentAlert();queueCloudBackup();}
+// Cloud backup: keep the latest complete app snapshot in the private Drive backup folder.
+let backupSyncTimer=null;
+function appBackupSnapshot(){return {schema:1,createdAt:new Date().toISOString(),records:records,measurementAppointments:measurementAppointments};}
+function queueCloudBackup(){if(backupSyncTimer)clearTimeout(backupSyncTimer);const status=$("backupStatus");if(status)status.textContent="Saving latest changes to cloud backup…";backupSyncTimer=setTimeout(()=>sendCloudBackup(false),1200);}
+async function sendCloudBackup(manual){const status=$("backupStatus");try{const payload={token:SAME_DAY_EMAIL_SECRET,action:"saveBackupSnapshot",snapshot:appBackupSnapshot()};await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});if(status)status.textContent=manual?"Backup request sent. Google Drive will update shortly.":"Latest app changes sent for cloud backup.";}catch(err){console.error("Cloud backup sync failed",err);if(status)status.textContent="Cloud backup could not be sent. Check your internet connection.";}}
+function restoreLatestCloudBackup(){if(!confirm("Restore the latest Google Drive backup on this device? Current records on this device will be replaced. A copy of the current records will first be sent to the backup service."))return;const status=$("backupStatus");if(status)status.textContent="Retrieving latest backup…";const callback="excellentBlindsRestore_"+Date.now();const script=document.createElement("script");let finished=false;const cleanup=()=>{if(script.parentNode)script.parentNode.removeChild(script);try{delete window[callback];}catch(e){window[callback]=undefined;}};const timer=setTimeout(()=>{if(finished)return;finished=true;cleanup();if(status)status.textContent="Could not retrieve backup. Please try again.";alert("Could not retrieve the backup. Please check your connection and try again.");},20000);window[callback]=async(result)=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();if(!result||!result.success||!result.snapshot){if(status)status.textContent=result&&result.message?result.message:"No backup was found.";alert(result&&result.message?result.message:"No cloud backup was found.");return;}const snap=result.snapshot;if(!Array.isArray(snap.records)||!Array.isArray(snap.measurementAppointments)){if(status)status.textContent="Backup file format is not recognised.";alert("The backup file format is not recognised. No records were changed.");return;}try{await sendCloudBackup(true);localStorage.setItem("excellentBlindsRecords",JSON.stringify(records));localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));localStorage.setItem("excellentBlindsRecords",JSON.stringify(snap.records));localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(snap.measurementAppointments));if(status)status.textContent="Backup restored. Reloading app…";alert("Backup restored successfully. The app will now reload.");location.reload();}catch(err){console.error(err);alert("Restore failed while saving data on this device. Existing app data may be unchanged.");}};script.onerror=()=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();if(status)status.textContent="Could not connect to the backup service.";alert("Could not connect to the backup service.");};script.src=SAME_DAY_EMAIL_WEB_APP_URL+"?action=getLatestBackup&token="+encodeURIComponent(SAME_DAY_EMAIL_SECRET)+"&callback="+encodeURIComponent(callback)+"&t="+Date.now();document.head.appendChild(script);}
+
+function localDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderMeasurementAppointments(){
+ const box=$("measurementAppointmentsList");if(!box)return;
+ const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const todayKey=localDateKey(today),tomorrowKey=localDateKey(tomorrow);
+ const pending=measurementAppointments.filter(x=>!x.completed&&!x.dismissed).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+ const reminders=pending.filter(x=>[todayKey,tomorrowKey].includes(String(x.date||"")));
+ const list=pending;
+ box.innerHTML=(reminders.length?'<div class="measurement-reminder">🔔 '+reminders.length+' measurement reminder(s): today or tomorrow.</div>':'')+(list.length?list.map(x=>{const isToday=x.date===todayKey;const isTomorrow=x.date===tomorrowKey;const templates=["Assalamu Alaikum, this is Excellent Blinds. I am on my way to measure your windows and should arrive in approximately 30 minutes.","Hello, this is Excellent Blinds. I am on my way and expect to reach you in around 30 minutes.","Hello, I am on my way to your property for the window measurements. I will see you shortly.","Hello, this is Excellent Blinds. I am coming to measure your windows. Please let me know if you need to change the appointment time."];
+ return '<div class="measurement-item"><strong>'+esc(x.name||"Customer")+'</strong><p><b>'+(isToday?"Today’s measurement":isTomorrow?"Tomorrow’s measurement":"Measurement appointment")+'</b> · '+esc(x.date||"")+' · '+esc(x.time||"")+'</p><p>Address: '+esc(x.address||"Not entered")+'</p><p>Postcode: '+esc(x.postcode||"Not entered")+' · Phone: '+esc(x.phone||"Not entered")+'</p><p>Email: '+esc(x.email||"Not entered")+'</p><p>Blind type: '+esc(x.blindType||"Not decided yet")+'</p><div class="actions">'+(x.phone?'<a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(x.phone).replace(/[^+\d]/g,""))+'">Call</a>':'')+'<button type="button" class="secondary" data-measure-sms-toggle="'+esc(x.id)+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([x.address,x.postcode].filter(Boolean).join(", ")||"")+'">Navigation</a><button type="button" class="primary" data-measure-done="'+esc(x.id)+'">Complete</button><button type="button" class="danger" data-measure-delete="'+esc(x.id)+'">Delete</button></div><div class="measurement-sms-options hidden" data-measure-sms-options="'+esc(x.id)+'">'+templates.map((t,i)=>'<button type="button" data-measure-send-sms="'+esc(x.id)+'" data-measure-template="'+i+'">'+["On my way","Arriving in 30 minutes","Coming to measure your windows","Appointment update"][i]+'</button>').join("")+'</div></div>';}).join(""):'<p class="small">No measurement appointments saved.</p>');
+ box.querySelectorAll("[data-measure-sms-toggle]").forEach(btn=>btn.onclick=()=>{const p=box.querySelector('[data-measure-sms-options="'+CSS.escape(btn.dataset.measureSmsToggle)+'"]');if(p)p.classList.toggle("hidden");});
+ box.querySelectorAll("[data-measure-send-sms]").forEach(btn=>btn.onclick=()=>{const x=measurementAppointments.find(a=>String(a.id)===btn.dataset.measureSendSms);if(!x||!x.phone){alert("No customer phone number saved.");return;}const t=["Assalamu Alaikum, this is Excellent Blinds. I am on my way to measure your windows and should arrive in approximately 30 minutes.","Hello, this is Excellent Blinds. I am on my way and expect to reach you in around 30 minutes.","Hello, I am on my way to your property for the window measurements. I will see you shortly.","Hello, this is Excellent Blinds. I am coming to measure your windows. Please let me know if you need to change the appointment time."];location.href="sms:"+String(x.phone).replace(/[^+\d]/g,"")+"?body="+encodeURIComponent(t[Number(btn.dataset.measureTemplate)]||t[0]);});
+ box.querySelectorAll("[data-measure-done]").forEach(btn=>btn.onclick=()=>{const x=measurementAppointments.find(a=>String(a.id)===btn.dataset.measureDone);if(x){x.completed=true;x.completedAt=new Date().toISOString();saveMeasurementAppointments();}});
+ box.querySelectorAll("[data-measure-delete]").forEach(btn=>btn.onclick=()=>{if(!confirm("Delete this measurement appointment?"))return;measurementAppointments=measurementAppointments.filter(a=>String(a.id)!==btn.dataset.measureDelete);saveMeasurementAppointments();});
+}
+function setupMeasurementAppointments(){
+ const wrap=$("measurementFormWrap"),toggle=$("toggleMeasurementForm");
+ toggle.onclick=()=>{wrap.classList.toggle("hidden");toggle.textContent=wrap.classList.contains("hidden")?"＋ Add":"− Close";};
+ $("openMeasurementAppointments").onclick=()=>{show("measurementPage");const card=$("measurementAppointmentsCard");card.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};$("measurementBackHome").onclick=()=>{show("home");renderDashboard();window.scrollTo({top:0,behavior:"smooth"});};
+ $("cancelMeasurement").onclick=()=>{wrap.classList.add("hidden");toggle.textContent="＋ Add";};
+ $("saveMeasurement").onclick=async()=>{
+  const name=$("measurementName").value.trim(),email=$("measurementEmail").value.trim(),date=$("measurementDate").value,time=$("measurementTime").value.trim();
+  if(!name||!date||!time){alert("Please enter customer name, measurement date and custom time.");return;}
+  if(!email){if(!confirm("No customer email address has been entered. The appointment can be saved, but a confirmation email cannot be sent. Continue?"))return;}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid customer email address.");return;}
+  const appointment={id:"measurement-"+Date.now(),name,email,phone:$("measurementPhone").value.trim(),address:$("measurementAddress").value.trim(),postcode:$("measurementPostcode").value.trim(),date,time,type:$("measurementBlindType").value||"Not decided yet",createdAt:new Date().toISOString(),completed:false};
+  // Keep the local appointment and existing reminder workflow intact.
+  measurementAppointments.push(appointment);
+  saveMeasurementAppointments();
+  const saveButton=$("saveMeasurement");saveButton.disabled=true;saveButton.textContent="Saving appointment…";
+  let requestSent=false;
+  try{
+   await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:SAME_DAY_EMAIL_SECRET,action:"appointmentUpsert",appointment})});
+   requestSent=true;
+  }catch(err){console.error("Measurement appointment sync failed",err);}
+  ["measurementName","measurementEmail","measurementPhone","measurementAddress","measurementPostcode","measurementDate","measurementTime"].forEach(id=>$(id).value="");
+  $("measurementBlindType").value="";wrap.classList.add("hidden");toggle.textContent="＋ Add";
+  saveButton.disabled=false;saveButton.textContent="Save measurement appointment";
+  if(email&&requestSent){alert("Measurement appointment saved. The confirmation email request has been sent to Google Apps Script. Please check the customer's inbox and the business Gmail Sent folder.");}
+  else if(email){alert("The appointment is saved on this device, but the email request could not be sent. Please check the internet connection and Apps Script deployment.");}
+  else{alert("Measurement appointment saved. No email was sent because the customer email address was not provided.");}
+ };
+ renderMeasurementAppointments();renderTopAppointmentAlert();
+}
+function renderCompletedReviewRequests(){
+ const box=$("completedReviewRequests");if(!box)return;
+ const completed=records.filter(r=>r.fittingCompleted&&!r.reviewRequestCompletedAt&&!r.reviewRequestDismissedAt).sort((a,b)=>String(b.fittingCompletedAt||b.updated||"").localeCompare(String(a.fittingCompletedAt||a.updated||"")));
+ if(!completed.length){box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">0 pending</span></div><p class="small">No pending review requests. Completed jobs will appear here until you send or dismiss the request.</p>';return;}
+ box.innerHTML='<div class="fitting-alert-head"><strong>⭐ Google Review Requests</strong><span class="fitting-alert-count">'+completed.length+' pending</span></div>'+completed.map(r=>{
+  const hasEmail=!!String(r.email||"").trim(),hasPhone=!!String(r.phone||"").trim();
+  return '<div class="review-item"><strong>'+esc(r.name||"Customer")+'</strong><p>Completed: '+esc(r.fittingCompletedAt?new Date(r.fittingCompletedAt).toLocaleDateString("en-GB"):(r.fittingDate||"Date not recorded"))+'</p><p>Email: '+esc(r.email||"Not saved")+' · Mobile: '+esc(r.phone||"Not saved")+'</p><div class="actions">'+(hasEmail?'<button type="button" class="primary" data-review-email="'+esc(r.id)+'">Send review email</button>':'')+(hasPhone?'<button type="button" class="secondary" data-review-sms="'+esc(r.id)+'">Send review SMS</button>':'')+(!hasEmail&&!hasPhone?'<span class="small">No email or mobile number saved.</span>':'')+'<button type="button" class="danger" data-review-dismiss="'+esc(r.id)+'">Delete from list</button></div></div>';
+ }).join("");
+ box.querySelectorAll('[data-review-email]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-email'));if(!r||!String(r.email||"").trim())return;
+  const payload={token:SAME_DAY_EMAIL_SECRET,action:"sendReviewRequest",customer:{id:r.id,name:r.name,email:r.email}};
+  btn.disabled=true;btn.textContent='Submitting…';
+  try{await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});r.reviewEmailRequestedAt=new Date().toISOString();r.reviewRequestCompletedAt=r.reviewEmailRequestedAt;persist();alert('The review email request has been submitted. This customer has been removed from the pending review list. Please check the business Gmail Sent folder to confirm it was sent.');}
+  catch(err){btn.disabled=false;btn.textContent='Send review email';alert('Could not submit the email request: '+(err&&err.message?err.message:'Unknown error'));}
+ }));
+ box.querySelectorAll('[data-review-sms]').forEach(btn=>btn.addEventListener('click',()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-sms'));if(!r||!String(r.phone||"").trim())return;
+  const message='Dear '+(r.name||'Customer')+', thank you for choosing Excellent Blinds Ltd. Your blinds installation job has now been completed. We hope you are happy with our service. If you are satisfied, we would really appreciate your feedback. Please leave us a Google review here: https://g.page/r/CWZjF5xVz5mMEBM/review';
+  const number=String(r.phone).replace(/[^+\d]/g,'');r.reviewSmsOpenedAt=new Date().toISOString();r.reviewRequestCompletedAt=r.reviewSmsOpenedAt;persist();alert('Your SMS app will open with the review message ready. Please press Send there. This customer will be removed from the pending review list.');location.href='sms:'+number+'?body='+encodeURIComponent(message);
+ }));
+ box.querySelectorAll('[data-review-dismiss]').forEach(btn=>btn.addEventListener('click',()=>{
+  const r=records.find(x=>String(x.id)===btn.getAttribute('data-review-dismiss'));if(!r)return;
+  if(!confirm('Remove this customer from the Google Review Requests list? Their customer record, invoice and job will not be deleted.'))return;
+  r.reviewRequestDismissedAt=new Date().toISOString();persist();
+ }));
+}
+function renderDashboard(){
+ renderTomorrowFittingAlert();
+ renderMeasurementAppointments();
+ renderCompletedReviewRequests();
+ const month=$("dashboardMonth").value||new Date().toISOString().slice(0,7);
+ const monthRecords=records.filter(r=>(r.jobDate||"").slice(0,7)===month);
+ const quotes=monthRecords.filter(r=>(r.docType||"Quotation").toLowerCase()==="quotation");
+ const invoices=monthRecords.filter(r=>(r.docType||"").toLowerCase()==="invoice");
+ $("quoteCount").textContent=quotes.length;
+ $("quoteCustomers").textContent=new Set(quotes.map(r=>(r.name||"").trim().toLowerCase())).size+" customers";
+ $("salesTotal").textContent=money(invoices.reduce((s,r)=>s+(Number(r.total)||0),0));
+ $("invoiceCount").textContent=invoices.length+" invoices · "+new Set(invoices.map(r=>(r.name||"").trim().toLowerCase())).size+" customers";
+ const names=["Vertical Blinds","Roller Blinds","Day & Night Blinds","Perfect Fit Blinds","Wood Venetian Blinds","Pleated Perfect Fit Blinds","Pleated Blinds","Roman Blinds","Velux / Skylight Blinds","Chainless Vertical Blinds","Welded Vertical Blinds","Metal Venetian Blinds","Real Wood Blinds"];
+ const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+ const aliases={
+  "vertical blind":"Vertical Blinds","vertical blinds":"Vertical Blinds",
+  "roller blind":"Roller Blinds","roller blinds":"Roller Blinds",
+  "day night blind":"Day & Night Blinds","day night blinds":"Day & Night Blinds","day and night blind":"Day & Night Blinds","day and night blinds":"Day & Night Blinds",
+  "perfect fit blind":"Perfect Fit Blinds","perfect fit blinds":"Perfect Fit Blinds",
+  "wooden blind":"Wood Venetian Blinds","wooden blinds":"Wood Venetian Blinds","wood venetian blind":"Wood Venetian Blinds","wood venetian blinds":"Wood Venetian Blinds",
+  "pleated perfect fit blind":"Pleated Perfect Fit Blinds","pleated perfect fit blinds":"Pleated Perfect Fit Blinds",
+  "pleated blind":"Pleated Blinds","pleated blinds":"Pleated Blinds",
+  "roman blind":"Roman Blinds","roman blinds":"Roman Blinds",
+  "velux blind":"Velux / Skylight Blinds","velux blinds":"Velux / Skylight Blinds","velux skylight blind":"Velux / Skylight Blinds","velux skylight blinds":"Velux / Skylight Blinds","skylight blind":"Velux / Skylight Blinds","skylight blinds":"Velux / Skylight Blinds",
+  "chainless vertical blind":"Chainless Vertical Blinds","chainless vertical blinds":"Chainless Vertical Blinds",
+  "welded vertical blind":"Welded Vertical Blinds","welded vertical blinds":"Welded Vertical Blinds","walded vertical blinds":"Welded Vertical Blinds",
+  "aluminium venetian blind":"Metal Venetian Blinds","aluminium venetian blinds":"Metal Venetian Blinds","metal venetian blind":"Metal Venetian Blinds","metal venetian blinds":"Metal Venetian Blinds",
+  "real wooden blind":"Real Wood Blinds","real wooden blinds":"Real Wood Blinds","real wood blind":"Real Wood Blinds","real wood blinds":"Real Wood Blinds"
+ };
+ const colours=["#5546b5","#3b9bd9","#18a999","#e5a12a","#8c78df","#d95d65","#9b59b6","#607d8b","#e67e22","#2e86c1","#7f8c8d","#16a085","#c0392b"];
+ const stats=names.map((name,i)=>({name,qty:0,price:0,color:colours[i]}));
+ const byName=new Map(stats.map(x=>[x.name,x]));
+ invoices.forEach(r=>{
+   const windows=r.windows||[];
+   if(!windows.length)return;
+   const lines=windows.map(w=>({w,key:aliases[norm(w.blind)]||null,qty:Math.max(1,Number(w.qty)||1),price:Math.max(0,Number(w.price)||0)}));
+   const explicit=lines.reduce((s,x)=>s+x.price,0);
+   const missing=lines.filter(x=>x.price<=0);
+   const remainder=Math.max(0,(Number(r.total)||0)-explicit);
+   const missingQty=missing.reduce((s,x)=>s+x.qty,0);
+   lines.forEach(x=>{
+     if(!x.key)return;
+     const item=byName.get(x.key); if(!item)return;
+     item.qty+=x.qty;
+     const allocated=x.price>0?x.price:(missingQty>0?remainder*x.qty/missingQty:0);
+     item.price+=allocated;
+   });
+ });
+ const used=stats.filter(x=>x.qty>0);
+ const totalQty=used.reduce((a,x)=>a+x.qty,0);
+ const totalPrice=used.reduce((a,x)=>a+x.price,0);
+ $("productPeriod").textContent=month;
+ $("productQtyTotal").textContent=String(totalQty);
+ if(!used.length){
+   $("productChart").style.background="conic-gradient(#e9edf2 0deg 360deg)";
+   $("productBreakdown").innerHTML='<div class="product-empty">No invoiced blind sales recorded for this period yet.</div>';
+   $("productValueTotal")&&($("productValueTotal").textContent=money(0));
+   return;
+ }
+ let angle=0;
+ const parts=used.map(x=>{const next=angle+(totalQty?x.qty/totalQty:1/used.length)*360;const part=`${x.color} ${angle}deg ${next}deg`;angle=next;return part;});
+ $("productChart").style.background=`conic-gradient(${parts.join(",")})`;
+ $("productBreakdown").innerHTML=used.map(x=>`<div class="product-row"><div class="product-name"><i class="product-dot" style="background:${x.color}"></i><span>${esc(x.name)}</span></div><span class="product-count">× ${x.qty}</span><strong class="product-money">${money(x.price)}</strong></div>`).join("")+`<div class="product-foot"><span>Total value by blind type</span><strong>${money(totalPrice)}</strong></div>`;
+}
+function renderList(){const box=$("savedList");box.innerHTML="";const name=($("filterName")?.value||"").trim().toLowerCase();const postcode=($("filterPostcode")?.value||"").trim().toLowerCase();const from=$("filterFrom")?.value||"";const to=$("filterTo")?.value||"";const hasDate=!!(from||to);const hasFilter=!!(name||postcode||hasDate);if(!hasFilter){$("resultCount").textContent="Search by customer name, postcode or date to view matching records.";box.innerHTML='<p class="small">No customer records displayed. Enter search details above.</p>';return;}const found=[...records].filter(r=>{if(!hasFilter)return true;const nameMatch=!!name&&(r.name||"").toLowerCase().includes(name);const postcodeMatch=!!postcode&&(r.postcode||"").toLowerCase().includes(postcode);const dates=[r.jobDate||"",r.fittingDate||""].filter(Boolean);const dateMatch=hasDate&&dates.some(d=>(!from||d>=from)&&(!to||d<=to));return nameMatch||postcodeMatch||dateMatch;}).sort((a,b)=>(b.jobDate||"").localeCompare(a.jobDate||""));$("resultCount").textContent=found.length+" matching records";if(!found.length){box.innerHTML='<p class="small">No matching customer records found. Try another name, postcode or date.</p>';return;}found.forEach(r=>{const d=document.createElement("div");d.className="saved-item";const isInvoice=(r.docType||"").toLowerCase()==="invoice";d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>${esc(r.name)}</strong><span class="pill" style="background:${isInvoice?"#e8f8ef":"#e8f1ff"};color:${isInvoice?"#187344":"#245a9b"}">${esc(r.docType||"Quotation")}</span></div><div class="small">${esc(r.postcode||"No postcode")} · Job: ${esc(r.jobDate||"No date")} · Fitting: ${esc(r.fittingDate||"Not set")} · ${money(r.total)}</div><div class="actions" style="margin-top:8px"><button class="secondary">View / Send</button><button class="secondary">Edit</button><button class="danger">Delete</button></div>`;d.querySelectorAll("button")[0].onclick=()=>viewRecord(r.id);d.querySelectorAll("button")[1].onclick=()=>editRecord(r.id);d.querySelectorAll("button")[2].onclick=()=>deleteRecord(r.id);box.appendChild(d);});}
+function renderDocumentLists(){
+ const groups=[{type:"quotation",box:"savedQuotesList",count:"savedQuoteCount",empty:"No saved quotations yet."},{type:"invoice",box:"savedInvoicesList",count:"savedInvoiceCount",empty:"No saved invoices yet."}];
+ groups.forEach(g=>{
+  const box=$(g.box);if(!box)return;
+  const items=[...records].filter(r=>String(r.docType||"Quotation").toLowerCase()===g.type)
+   .sort((a,b)=>{
+    const ac=a.fittingCompleted?1:0,bc=b.fittingCompleted?1:0;
+    if(ac!==bc)return ac-bc;
+    return String(a.fittingDate||"9999-12-31").localeCompare(String(b.fittingDate||"9999-12-31"));
+   });
+  $(g.count).textContent=String(items.length);box.innerHTML="";
+  if(!items.length){box.innerHTML=`<p class="small">${g.empty}</p>`;return;}
+  items.forEach(r=>{
+   const d=document.createElement("div");d.className="saved-item";
+   const completed=!!r.fittingCompleted;
+   const status=completed?'<span class="job-status completed">✓ Completed</span>':'<span class="job-status pending">◷ Pending</span>';
+   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>${esc(r.name||"Unnamed customer")}</strong>${status}</div><div class="small">${esc(r.postcode||"No postcode")} · Date: ${esc(r.jobDate||"No date")} · Fitting: ${esc(r.fittingDate||"Not set")} · ${money(r.total)}</div><div class="job-status-actions"><button class="secondary" type="button">View / Send</button><button class="secondary" type="button">Edit</button><button class="${completed?"secondary":"primary"}" type="button" data-job-status>${completed?"Mark Pending":"✓ Mark Complete"}</button><button class="danger" type="button">Delete</button></div>`;
+   const buttons=d.querySelectorAll("button");
+   buttons[0].onclick=()=>viewRecord(r.id);
+   buttons[1].onclick=()=>editRecord(r.id);
+   buttons[2].onclick=()=>{
+    r.fittingCompleted=!r.fittingCompleted;
+    if(r.fittingCompleted)r.fittingCompletedAt=new Date().toISOString();
+    else delete r.fittingCompletedAt;
+    persist();renderDocumentLists();renderTomorrowFittingAlert();renderTopAppointmentAlert();renderCompletedReviewRequests();
+   };
+   buttons[3].onclick=()=>deleteRecord(r.id);
+   box.appendChild(d);
+  });
+ });
+}
+function fmtMeasure(whole,frac){const f=fractions.find(x=>x[0]===String(frac));return `${whole||"0"}${f&&f[1]!=="0"?" "+f[1]:""}`;}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;currentId=id;$("saveChanges").textContent="Done";$("saveChanges").disabled=false;$("saveChanges").hidden=false;$("saveAndSendQuote").hidden=true;$("saveAndSendInvoice").hidden=true;$("customerName").value=r.name;$("phone").value=r.phone||"";$("email").value=r.email||"";$("postcode").value=r.postcode||"";$("address").value=r.address||"";$("jobDate").value=r.jobDate||"";$("fittingDate").value=r.fittingDate||"";const savedTime=r.fittingTime||"";if(["9:00 AM – 12:00 PM","12:00 PM – 3:00 PM","3:00 PM – 6:00 PM"].includes(savedTime)){$("fittingTime").value=savedTime;$("customFittingTimeWrap").classList.add("hidden");$("customFittingTime").value="";}else if(savedTime){$("fittingTime").value="Custom Time";$("customFittingTimeWrap").classList.remove("hidden");$("customFittingTime").value=savedTime;}else{$("fittingTime").value="";$("customFittingTimeWrap").classList.add("hidden");$("customFittingTime").value="";}$("docType").value=r.docType||"Quotation";$("docNumber").value=r.docNumber||"";$("total").value=r.total||"";$("deposit").value=r.deposit||"0";$("depositDate").value=r.depositDate||"";$("paymentMethod").value=r.paymentMethod||"";$("signerName").value=r.signerName||"";calcBalance();$("windows").innerHTML="";(r.windows||[]).forEach(addWindow);sig.load(r.signature||"");signatureDirty=false;$("formTitle").textContent="Edit Customer";show("editor");}
+function deleteRecord(id){const r=records.find(x=>x.id===id);if(!r)return;if(!confirm(`Delete the saved record for ${r.name}? This cannot be undone.`))return;records=records.filter(x=>x.id!==id);persist();if(detailId===id)detailId=null;show("home");}function viewRecord(id){const r=records.find(x=>x.id===id);if(!r)return;detailId=id;$("detailContent").innerHTML=`<h2>${esc(r.name)}</h2><p>${esc(r.phone||"")}<br>${esc(r.email||"")}<br>${esc(r.address||"")}<br>${esc(r.postcode||"")}</p><p class="small">${esc(r.docType||"Quotation")} · Date: ${esc(r.jobDate||"")} · Fitting: ${esc(r.fittingDate||"")} · Appointment time: ${esc(r.fittingTime||"Not selected")}</p><hr>${(r.windows||[]).map((w,i)=>`<div class="saved-item"><strong>Window ${i+1}: ${esc(w.room)}</strong><p>${esc(w.blind)}${w.tape?" · "+esc(w.tape):""}<br>Width: ${esc(fmtMeasure(w.width,w.widthFrac))}" · Drop: ${esc(fmtMeasure(w.drop,w.dropFrac))}"<br>${esc(w.measure)} · Qty: ${esc(w.qty)}<br>Fabric / Colour / Style: ${esc(w.fabric||"Not entered")}<br>${w.railColour?"Headrail Colour: "+esc(w.railColour)+"<br>":""}${w.frameColour?"Frame Colour: "+esc(w.frameColour)+"<br>":""}${w.rollerColour?"Bracket & Side Chain Colour: "+esc(w.rollerColour)+"<br>":""}Control: ${esc(w.chain||"Not selected")} · Wand: ${esc(w.wand||"Not selected")} · Bracket: ${esc(w.bracket||"Not selected")}<br>Price: £${esc(w.price||"0")}${w.notes?"<br>Notes: "+esc(w.notes):""}</p></div>`).join("")}<hr><p><strong>Total: £${esc(r.total||"0.00")}<br>Deposit: £${esc(r.deposit||"0.00")} · ${esc(r.paymentMethod||"Payment method not entered")}<br>Balance due: £${esc(r.balance||"0.00")}</strong></p><p>Customer approval: ${esc(r.signerName||"Not entered")}</p>${r.signature?'<img alt="Customer signature" style="max-width:260px;max-height:90px;border-bottom:1px solid #555" src="'+r.signature+'">':'<p class="small">No signature saved.</p>'}`;show("detail");}
+function printRecord(r){const logo=new URL("logo.png",location.href).href;const rows=(r.windows||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.room)}</td><td>${esc(w.blind)}${w.tape?"<br>"+esc(w.tape):""}${w.railColour?"<br>Headrail: "+esc(w.railColour):""}${w.frameColour?"<br>Frame: "+esc(w.frameColour):""}${w.rollerColour?"<br>Bracket/Chain: "+esc(w.rollerColour):""}<br><small>${esc(w.measure)}</small></td><td>${esc(fmtMeasure(w.width,w.widthFrac))}"</td><td>${esc(fmtMeasure(w.drop,w.dropFrac))}"</td><td>${esc(w.chain||"—")}${w.wand?" / "+esc(w.wand):""}<br>${esc(w.bracket||"")}</td><td>${esc(w.fabric||"—")}</td><td>${esc(w.notes||"")}</td><td>£${esc(w.price||"0.00")}</td></tr>`).join("");const win=window.open("","_blank");if(!win){alert("Please allow pop-ups for this site, then try again.");return;}win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.docType)} - Excellent Blinds</title><style>*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#202832;margin:28px}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1264a3;padding-bottom:14px;gap:20px}header img{width:240px;max-height:110px;object-fit:contain;object-position:left top}.company{text-align:right;line-height:1.65;font-size:12px}h1{font-size:23px;color:#1264a3;margin:22px 0 12px}.meta{display:flex;justify-content:space-between;gap:20px;margin:15px 0 18px}.panel{width:48%;line-height:1.6}.docno{text-align:right}.table{width:100%;border-collapse:collapse;margin-top:15px;font-size:10px}.table th{background:#eaf4fc;color:#123e60}.table th,.table td{border:1px solid #b9c7d2;padding:7px 5px;text-align:left;vertical-align:top}.totals{width:260px;margin:18px 0 0 auto;border-collapse:collapse}.totals td{padding:6px 9px;border-bottom:1px solid #dce5ed}.totals td:last-child{text-align:right}.grand{font-weight:bold;font-size:14px;color:#1264a3}.bottom{display:flex;justify-content:space-between;gap:25px;margin-top:30px}.terms{border:1px solid #cbd7e1;padding:12px;width:55%;line-height:1.5}.signature{width:40%;padding-top:5px}.signature img{max-width:100%;height:75px;object-fit:contain;object-position:left bottom;display:block}.line{border-top:1px solid #555;margin-top:5px;padding-top:5px}.foot{text-align:center;color:#687787;border-top:1px solid #dce5ed;margin-top:25px;padding-top:9px;font-size:10px}@media print{body{margin:14mm}}</style></head><body><header><img src="${logo}" alt="Excellent Blinds"><div class="company"><strong>EXCELLENT BLINDS LTD</strong><br>Info@excellentblinds.uk<br>www.excellentblinds.uk<br>0800 368 0277 / 07453 882 877</div></header><h1>${esc(r.docType||"Quotation")}</h1><div class="meta"><div class="panel"><strong>Customer Details</strong><br>${esc(r.name)}<br>${esc(r.address||"").replace(/\n/g,"<br>")}<br>${esc(r.postcode||"")}<br>Tel: ${esc(r.phone||"")}<br>Email: ${esc(r.email||"")}</div><div class="panel docno"><strong>${esc(r.docNumber||"")}</strong><br>Date: ${esc(r.jobDate||"")}<br>Fitting Date: ${esc(r.fittingDate||"")}</div></div><table class="table"><thead><tr><th>#</th><th>Area</th><th>Blind / Options</th><th>Width</th><th>Drop</th><th>Control / Bracket</th><th>Fabric / Colour / Style</th><th>Comments</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table><table class="totals"><tr><td>Total</td><td>£${esc(r.total||"0.00")}</td></tr><tr><td>Deposit Paid</td><td>£${esc(r.deposit||"0.00")}</td></tr><tr><td>Payment Date / Method</td><td>${esc(r.depositDate||"—")} / ${esc(r.paymentMethod||"—")}</td></tr><tr class="grand"><td>Balance Due</td><td>£${esc(r.balance||"0.00")}</td></tr></table><div class="bottom"><div class="terms"><strong>Customer Agreement</strong><p>I have checked and agree to the measurements, blind specifications and prices shown above. I agree to the deposit and balance payment terms.</p><strong>Customer name:</strong> ${esc(r.signerName||r.name)}</div><div class="signature">${r.signature?'<img src="'+r.signature+'" alt="Customer signature">':'<div style="height:75px"></div>'}<div class="line">Customer Signature</div></div></div><div class="foot">Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</div><script>window.onload=()=>setTimeout(()=>window.print(),600);<\/script></body></html>`);win.document.close();}
+function pdfMarkup(r){const rows=(r.windows||[]).map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.room)}</td><td>${esc(w.blind)}${w.tape?"<br>"+esc(w.tape):""}${w.railColour?"<br>Headrail: "+esc(w.railColour):""}${w.frameColour?"<br>Frame: "+esc(w.frameColour):""}${w.rollerColour?"<br>Bracket/Chain: "+esc(w.rollerColour):""}<br>${esc(w.measure||"")}</td><td>${esc(fmtMeasure(w.width,w.widthFrac))}"</td><td>${esc(fmtMeasure(w.drop,w.dropFrac))}"</td><td>${esc(w.chain||"—")} ${esc(w.wand||"")}<br>${esc(w.bracket||"")}</td><td>${esc(w.fabric||"—")}</td><td>${esc(w.notes||"")}</td><td>£${esc(w.price||"0.00")}</td></tr>`).join("");return `<div style="font-family:Arial,sans-serif;color:#202832;background:#fff;padding:18px;width:1100px"><div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #1264a3;padding-bottom:14px"><img src="${new URL("logo.png",location.href).href}" style="width:250px;max-height:100px;object-fit:contain"><div style="text-align:right;line-height:1.7"><b>EXCELLENT BLINDS LTD</b><br>Info@excellentblinds.uk<br>www.excellentblinds.uk<br>0800 368 0277 / 07453 882 877</div></div><h1 style="color:#1264a3">${esc(r.docType||"Quotation")}</h1><div style="display:flex;justify-content:space-between;line-height:1.7"><div><b>Customer Details</b><br>${esc(r.name)}<br>${esc(r.address||"").replace(/\n/g,"<br>")}<br>${esc(r.postcode||"")}<br>Tel: ${esc(r.phone||"")}<br>Email: ${esc(r.email||"")}</div><div style="text-align:right"><b>${esc(r.docNumber||"")}</b><br>Date: ${esc(r.jobDate||"")}<br>Fitting Date: ${esc(r.fittingDate||"")}</div></div><table style="width:100%;border-collapse:collapse;margin-top:20px;font-size:11px"><thead><tr style="background:#eaf4fc">${["#","Area","Blind / Options","Width","Drop","Control / Bracket","Fabric / Colour / Style","Comments","Price"].map(x=>`<th style="border:1px solid #9aabba;padding:7px;text-align:left">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><table style="margin:18px 0 0 auto;border-collapse:collapse;min-width:280px"><tr><td>Total</td><td>£${esc(r.total||"0.00")}</td></tr><tr><td>Deposit Paid</td><td>£${esc(r.deposit||"0.00")}</td></tr><tr><td>Payment Date / Method</td><td>${esc(r.depositDate||"—")} / ${esc(r.paymentMethod||"—")}</td></tr><tr style="font-weight:bold;color:#1264a3;font-size:16px"><td>Balance Due</td><td>£${esc(r.balance||"0.00")}</td></tr></table><div style="display:flex;justify-content:space-between;gap:25px;margin-top:28px"><div style="width:55%;border:1px solid #cbd7e1;padding:12px"><b>Customer Agreement</b><p>I have checked and agree to the measurements, blind specifications and prices shown above. I agree to the deposit and balance payment terms.</p><b>Customer name:</b> ${esc(r.signerName||r.name)}</div><div style="width:40%;padding:8px"><b>Customer Signature</b><br>${r.signature?`<img src="${r.signature}" style="display:block;max-width:100%;height:85px;object-fit:contain;margin-top:5px">`:"<div style='height:85px'></div>"}<div style="border-top:1px solid #555;padding-top:5px">Signature</div></div></div><p style="text-align:center;border-top:1px solid #dce5ed;margin-top:25px;padding-top:10px;font-size:10px;color:#687787">Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</p></div>`;}
+async function createPdfBlob(r,options={}){const JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw new Error("PDF engine did not load. Please check internet and reopen the app.");const doc=new JsPDF({orientation:"landscape",unit:"mm",format:"a4"});const pageW=297,margin=12;let y=15;doc.setFont("helvetica","bold");doc.setFontSize(17);doc.setTextColor(18,100,163);doc.setFontSize(9);doc.setTextColor(40,50,60);doc.setFont("helvetica","normal");doc.text("Info@excellentblinds.uk  |  www.excellentblinds.uk",pageW-margin,y,{align:"right"});doc.text("0800 368 0277 / 07453 882 877",pageW-margin,y+5,{align:"right"});try{const response=await fetch(new URL("logo.png",location.href));if(response.ok){const blob=await response.blob();const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});doc.addImage(data,"PNG",margin,y-5,46,30,undefined,"FAST");}}catch(e){console.warn("Logo could not be loaded into PDF",e);}y+=31;doc.setDrawColor(18,100,163);doc.setLineWidth(1);doc.line(margin,y,pageW-margin,y);y+=9;doc.setFont("helvetica","bold");doc.setFontSize(16);doc.setTextColor(18,100,163);doc.text(String(r.docType||"Quotation"),margin,y);y+=8;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(30,35,40);const left=[`Customer: ${r.name||""}`,`Address: ${r.address||""}`,`Postcode: ${r.postcode||""}`,`Phone: ${r.phone||""}`,`Email: ${r.email||""}`];const right=[`Document: ${r.docNumber||""}`,`Date: ${r.jobDate||""}`,`Fitting date: ${r.fittingDate||""}`,`Appointment time: ${r.fittingTime||""}`];left.forEach((s,i)=>doc.text(s,margin,y+i*5));right.forEach((s,i)=>doc.text(s,pageW-margin-70,y+i*5));y+=31;const customerCopy=!!options.customerCopy;const cols=customerCopy?[margin,margin+10,margin+48,margin+120,margin+160,margin+220,margin+238,margin+261]:[margin,margin+10,margin+43,margin+83,margin+105,margin+127,margin+166,margin+226,margin+261];const headers=customerCopy?["#","Area","Blind / Options","Control","Fabric / Colour","Notes","Qty","Price"]:["#","Area","Blind / Options","Width","Drop","Control / Bracket","Fabric / Colour","Notes","Price"];doc.setFillColor(234,244,252);doc.rect(margin,y,pageW-2*margin,9,"F");doc.setFont("helvetica","bold");doc.setFontSize(7);headers.forEach((s,i)=>doc.text(s,cols[i]+1,y+6));y+=11;doc.setFont("helvetica","normal");for(let i=0;i<(r.windows||[]).length;i++){const w=r.windows[i];const vals=customerCopy?[String(i+1),w.room||"",[w.blind,w.slatSize&&"Slat: "+w.slatSize,w.tape,w.railColour&&"Headrail: "+w.railColour,w.frameColour&&"Frame: "+w.frameColour,w.rollerColour&&"Bracket/Chain: "+w.rollerColour,w.chainMaterial,w.chromeColour].filter(Boolean).join(" / "),[w.chain,w.wand,w.bracket].filter(Boolean).join(" / "),w.fabric||"",w.notes||"",String(w.qty||"1"),"£"+(w.price||"0.00")]:[String(i+1),w.room||"",[w.blind,w.slatSize&&"Slat: "+w.slatSize,w.tape,w.railColour&&"Headrail: "+w.railColour,w.frameColour&&"Frame: "+w.frameColour,w.rollerColour&&"Bracket/Chain: "+w.rollerColour,w.chainMaterial,w.chromeColour].filter(Boolean).join(" / "),fmtMeasure(w.width,w.widthFrac)+'"',fmtMeasure(w.drop,w.dropFrac)+'"', [w.chain,w.wand,w.bracket].filter(Boolean).join(" / "),w.fabric||"",w.notes||"", "£"+(w.price||"0.00")];const wrapped=vals.map((v,j)=>doc.splitTextToSize(String(v),Math.max(10,(cols[j+1]||pageW-margin)-cols[j]-2)));const lines=Math.max(...wrapped.map(x=>x.length));const rh=Math.max(9,lines*3.5+3);if(y+rh>175){doc.addPage();y=18;}doc.setDrawColor(190,200,210);doc.rect(margin,y,pageW-2*margin,rh);for(let j=0;j<vals.length;j++)doc.text(wrapped[j],cols[j]+1,y+4);y+=rh;}y+=8;if(y>170){doc.addPage();y=18;}const summary=[["Total",r.total],["Deposit Paid",r.deposit],["Payment Date / Method",[r.depositDate,r.paymentMethod].filter(Boolean).join(" / ")],["Balance Due",r.balance]];doc.setFont("helvetica","normal");doc.setFontSize(10);summary.forEach(([k,v])=>{doc.text(k,pageW-90,y);doc.text(k==="Payment Date / Method"?String(v||"—"):"£"+(v||"0.00"),pageW-margin,y,{align:"right"});y+=6;});y+=5;doc.setFontSize(9);doc.setFont("helvetica","bold");doc.text("Customer Agreement",margin,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(8);const agreement="I have checked and agree to the measurements, blind specifications and prices shown above. I agree to the deposit and balance payment terms.";doc.text(doc.splitTextToSize(agreement,130),margin,y);y+=13;doc.setFont("helvetica","bold");doc.text("Customer name: "+(r.signerName||r.name||""),margin,y);y+=9;if(String(r.docType||"").toLowerCase().includes("invoice")){doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text("Warranty",margin,y);y+=4;doc.setFont("helvetica","normal");const warranty="All blinds supplied and fitted by Excellent Blinds include a 12-month warranty. After the warranty period, we can inspect reported faults. A call-out charge of £30 may apply, depending on the area.";doc.text(doc.splitTextToSize(warranty,pageW-2*margin),margin,y);y+=10;}doc.setFontSize(8);doc.text("Excellent Blinds Ltd  |  Info@excellentblinds.uk  |  www.excellentblinds.uk  |  0800 368 0277 / 07453 882 877",pageW/2,200,{align:"center"});return doc.output("blob");}
+async function shareRecord(kind){const r=records.find(x=>x.id===detailId);if(!r)return;const subject=`${r.docType||"Quotation"} from Excellent Blinds`;const body=`Dear ${r.name},
+
+Please find your ${String(r.docType||"quotation").toLowerCase()} from Excellent Blinds.
+Total: £${r.total||"0.00"}
+Deposit: £${r.deposit||"0.00"}
+Balance due: £${r.balance||"0.00"}
+
+Excellent Blinds Ltd
+0800 368 0277 / 07453 882 877
+www.excellentblinds.uk`;const fileName=`${(r.docType||"Quotation")}-${(r.name||"Customer").replace(/[^a-z0-9]+/gi,"-")}.pdf`;try{const blob=await createPdfBlob(r,{customerCopy:true});const file=new File([blob],fileName,{type:"application/pdf"});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:subject,text:body});return;}catch(shareErr){if(shareErr&&shareErr.name==="AbortError")return;}}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fileName;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);alert("PDF download started. Open Downloads and attach the PDF to your email or WhatsApp message.");if(kind==="email"){const emailBody=body+"\n\nPlease attach the downloaded PDF.\n\nPlease send this email from: Info@excellentblinds.uk";location.href=`mailto:${encodeURIComponent(r.email||"")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;}else{const phone=(r.phone||"").replace(/\D/g,"");const wa=`https://wa.me/${phone.startsWith("0")?"44"+phone.slice(1):phone}?text=${encodeURIComponent(body+"\n\nPlease attach the downloaded PDF.")}`;window.location.href=wa;}}catch(err){alert("PDF could not be created: "+(err&&err.message?err.message:"Unknown error")+". Please open the app in Chrome and try again.");}}
+$("fittingTime").addEventListener("change",()=>{$("customFittingTimeWrap").classList.toggle("hidden",$("fittingTime").value!=="Custom Time");if($("fittingTime").value!=="Custom Time")$("customFittingTime").value="";});$("newCustomer").addEventListener("click",e=>{e.preventDefault();show("editor");try{clearForm();}catch(err){console.error("New customer form initialisation failed:",err);show("editor");alert("The customer form opened, but one field could not initialise. Please send a screenshot of this message.");}});$("dashboardMonth").value=new Date().toISOString().slice(0,7);$("dashboardMonth").addEventListener("change",renderDashboard);$("searchRecords").onclick=renderList;["filterName","filterPostcode","filterFrom","filterTo"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renderList();}}));$("clearFilters").onclick=()=>{["filterName","filterPostcode","filterFrom","filterTo"].forEach(id=>$(id).value="");renderList();};$("backHome").onclick=()=>{show("home");renderList();};$("detailBack").onclick=()=>show("home");$("addWindow").onclick=()=>addWindow();$("total").addEventListener("input",calcBalance);$("deposit").addEventListener("input",calcBalance);const SAME_DAY_EMAIL_WEB_APP_URL="https://script.google.com/macros/s/AKfycbxRlxYtdKeYMPUZJAf9aRPecNlAQMWJIm8MCd7dLx1L8SeuWdLLLeOfMmmbLPdP_o2cAA/exec";
+const SAME_DAY_EMAIL_SECRET="EB_REMINDER_CHANGE_THIS_SECRET";
+$("backupNowBtn").addEventListener("click",()=>sendCloudBackup(true));
+$("restoreBackupBtn").addEventListener("click",restoreLatestCloudBackup);
+
+// Synchronise saved fitting details to the existing Google Sheet. This request only
+// updates the row; it does not send a customer email.
+let reminderSyncQueue=Promise.resolve();
+function syncReminderRecord(r){
+ if(!r||!r.id)return Promise.resolve();
+ const payload={token:SAME_DAY_EMAIL_SECRET,action:"upsert",customer:{
+  id:String(r.id),name:String(r.name||"Customer"),email:String(r.email||""),
+  fittingDate:String(r.fittingDate||""),fittingTime:String(r.fittingTime||"")
+ }};
+ reminderSyncQueue=reminderSyncQueue.then(()=>fetch(SAME_DAY_EMAIL_WEB_APP_URL,{
+  method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(payload)
+ })).catch(err=>console.error("Fitting reminder sheet sync failed",err));
+ return reminderSyncQueue;
+}
+function syncAllReminderRecords(){
+ records.forEach(r=>syncReminderRecord(r));
+}
+function sendSameDayInvoiceEmailRequest(r){
+ const today=new Date();
+ const todayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+ if(String(r.fittingDate||"").slice(0,10)!==todayKey || !String(r.email||"").trim()) return;
+ const payload={
+  token:SAME_DAY_EMAIL_SECRET,
+  action:"upsert",
+  sendSameDayInvoiceEmail:true,
+  customer:{
+   id:r.id,name:r.name,email:r.email,phone:r.phone,postcode:r.postcode,
+   address:r.address,fittingDate:r.fittingDate,fittingTime:r.fittingTime,
+   docType:"Invoice",docNumber:r.docNumber,total:r.total
+  }
+ };
+ fetch(SAME_DAY_EMAIL_WEB_APP_URL,{
+  method:"POST",
+  mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(payload)
+ }).catch(err=>console.error("Same-day fitting email request failed",err));
+}
+// Send a customer email only when an existing fitting date is changed.
+function sendFittingDateChangeEmailRequest(previousRecord, updatedRecord){
+ const oldDate=String(previousRecord?.fittingDate||"").slice(0,10);
+ const newDate=String(updatedRecord?.fittingDate||"").slice(0,10);
+ const email=String(updatedRecord?.email||"").trim();
+ if(!oldDate||!newDate||oldDate===newDate||!email)return;
+ const oldTime=String(previousRecord?.fittingTime||"").trim();
+ const newTime=String(updatedRecord?.fittingTime||"").trim();
+ const direction=newDate<oldDate?"earlier":"later";
+ const payload={
+  token:SAME_DAY_EMAIL_SECRET,
+  action:"sendFittingDateChangeEmail",
+  changeType:direction,
+  customer:{
+   id:String(updatedRecord.id),
+   name:String(updatedRecord.name||"Customer"),
+   email,
+   originalFittingDate:oldDate,
+   originalFittingTime:oldTime,
+   newFittingDate:newDate,
+   newFittingTime:newTime,
+   phone:String(updatedRecord.phone||""),
+   address:String(updatedRecord.address||""),
+   postcode:String(updatedRecord.postcode||"")
+  }
+ };
+ fetch(SAME_DAY_EMAIL_WEB_APP_URL,{
+  method:"POST",
+  mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(payload)
+ }).catch(err=>console.error("Fitting date change email request failed",err));
+}
+async function saveAndSendDocument(kind){
+ const r=collect();if(!r)return;
+ if(!String(r.email||"").trim()){
+  alert("Please enter the customer's email address before sending.");return;
+ }
+ r.docType=kind==="invoice"?"Invoice":"Quotation";
+ $("docType").value=r.docType;
+ const i=records.findIndex(x=>x.id===r.id);
+ if(i>=0)records[i]=r;else records.push(r);
+ persist();currentId=r.id;
+ try{
+  const blob=await createPdfBlob(r,{customerCopy:true});
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=reject;reader.readAsDataURL(blob);
+  });
+  const payload={token:SAME_DAY_EMAIL_SECRET,action:"sendDocumentEmail",documentType:r.docType,customer:{id:r.id,name:r.name,email:r.email,phone:r.phone,postcode:r.postcode,address:r.address,fittingDate:r.fittingDate,fittingTime:r.fittingTime,docNumber:r.docNumber,total:r.total,deposit:r.deposit,balance:r.balance},pdfBase64:base64,pdfFileName:`${r.docType}-${(r.name||"Customer").replace(/[^a-z0-9]+/gi,"-")}.pdf`};
+  await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  alert(`${r.docType} saved on this device. The email request has been submitted to Google Apps Script. Please check the business Gmail Sent folder to confirm delivery.`);
+  show("home");
+ }catch(err){
+  alert(`${r.docType} has been saved on this device, but the email could not be submitted: `+(err&&err.message?err.message:"Unknown error"));
+ }
+}
+// Save edits without creating or emailing a new quotation or invoice.
+async function saveCustomerChangesOnly(){
+ const r=collect();
+ if(!r)return;
+ const i=records.findIndex(x=>x.id===r.id);
+ if(i<0){
+  alert("This customer record could not be found. Please go back and open the saved customer again.");
+  return;
+ }
+ const previousRecord={...records[i]};
+ const oldDate=String(previousRecord.fittingDate||"").slice(0,10);
+ const newDate=String(r.fittingDate||"").slice(0,10);
+ const oldTime=String(previousRecord.fittingTime||"").trim();
+ const newTime=String(r.fittingTime||"").trim();
+ const dateChanged=oldDate!==newDate;
+ const timeChanged=oldTime!==newTime;
+
+ records[i]=r;
+ persist();
+ currentId=r.id;
+
+ const btn=$("saveChanges");
+ btn.disabled=true;
+ btn.textContent="Saving…";
+ try{
+  const payload={
+   token:SAME_DAY_EMAIL_SECRET,
+   action:"updateFittingAppointment",
+   customer:{
+    id:String(r.id),
+    name:String(r.name||"Customer"),
+    email:String(r.email||"").trim(),
+    phone:String(r.phone||""),
+    postcode:String(r.postcode||""),
+    address:String(r.address||""),
+    originalFittingDate:oldDate,
+    originalFittingTime:oldTime,
+    newFittingDate:newDate,
+    newFittingTime:newTime
+   }
+  };
+  await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(payload)
+  });
+  show("home");
+  renderList();
+  renderDocumentLists();
+  if(dateChanged && String(r.email||"").trim()){
+   alert("Done. The fitting date update has been submitted to Google Sheets and a fitting date change email has been requested. No quotation or invoice was sent. Please check the business Gmail Sent folder.");
+  }else if(dateChanged){
+   alert("Done. The fitting date update has been submitted to Google Sheets. No email was sent because the customer has no email address. No quotation or invoice was sent.");
+  }else if(timeChanged && String(r.email||"").trim()){
+   alert("Done. The fitting time update has been submitted to Google Sheets and a time-change email has been requested. No quotation or invoice was sent. Please check the business Gmail Sent folder.");
+  }else if(timeChanged){
+   alert("Done. The fitting time update has been submitted to Google Sheets. No email was sent because the customer has no email address. No quotation or invoice was sent.");
+  }else{
+   alert("Done. Customer details have been submitted for Google Sheet update. No quotation or invoice was sent.");
+  }
+ }catch(err){
+  alert("The customer record was saved on this device, but the Google Sheet update could not be submitted: "+(err&&err.message?err.message:"Unknown error"));
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Done";
+ }
+}
+
+const productBreakdownToggle=$("productBreakdownToggle");
+const productBreakdownContent=$("productBreakdownContent");
+if(productBreakdownToggle&&productBreakdownContent){
+ productBreakdownToggle.addEventListener("click",()=>{
+  const isExpanded=productBreakdownToggle.getAttribute("aria-expanded")==="true";
+  productBreakdownToggle.setAttribute("aria-expanded",String(!isExpanded));
+  productBreakdownContent.classList.toggle("hidden",isExpanded);
+  productBreakdownToggle.textContent=isExpanded?"＋":"−";
+  productBreakdownToggle.setAttribute("aria-label",isExpanded?"Expand blind sales breakdown":"Minimise blind sales breakdown");
+ });
+}
+$("saveChanges").onclick=saveCustomerChangesOnly;
+$("saveAndSendQuote").onclick=()=>saveAndSendDocument("quotation");
+$("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
+$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{const panel=$("searchAccordion");panel.open=true;panel.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("filterName").focus(),350);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+</script></body></html>
