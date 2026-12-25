@@ -217,18 +217,31 @@ function setupMeasurementAppointments(){
   addressSearchController=new AbortController();
   addressStatus.textContent="Searching addresses…";
   try{
-   const url="https://api.geoapify.com/v1/geocode/autocomplete?"+new URLSearchParams({text:query,filter:"countrycode:gb",limit:"7",format:"json",apiKey});
-   const response=await fetch(url,{signal:addressSearchController.signal});
+   // A full UK postcode often resolves only to a district in general autocomplete.
+   // First ask Geoapify for streets within the postcode; if unavailable, fall back
+   // to normal address autocomplete. This is limited to Measurement Appointments.
+   const postcodePattern=/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+   const isFullPostcode=postcodePattern.test(query.replace(/\s+/g," ").trim());
+   const makeUrl=(type)=>"https://api.geoapify.com/v1/geocode/autocomplete?"+new URLSearchParams({text:query,filter:"countrycode:gb",limit:isFullPostcode?"20":"10",format:"json",lang:"en",...(type?{type}:{}),apiKey});
+   let response=await fetch(makeUrl(isFullPostcode?"street":undefined),{signal:addressSearchController.signal});
    if(!response.ok)throw new Error("Address lookup request failed ("+response.status+").");
-   const data=await response.json();
-   const results=data.results||[];hideAddressSuggestions();
-   if(!results.length){addressStatus.textContent="No matching UK addresses found. Please enter the address manually.";return;}
+   let data=await response.json();
+   let results=data.results||[];
+   if(isFullPostcode&&!results.length){
+    response=await fetch(makeUrl(undefined),{signal:addressSearchController.signal});
+    if(!response.ok)throw new Error("Address lookup request failed ("+response.status+").");
+    data=await response.json();results=data.results||[];
+   }
+   hideAddressSuggestions();
+   if(!results.length){addressStatus.textContent="No street suggestions were returned for this postcode. Enter the street and house number after the postcode, or type the full address manually.";return;}
+   const seenLabels=new Set();
    results.forEach(item=>{
-    const props=item.properties||{};const label=props.formatted||"";if(!label)return;
+    const props=item.properties||{};const label=props.formatted||"";if(!label||seenLabels.has(label))return;seenLabels.add(label);
     const button=document.createElement("button");button.type="button";button.setAttribute("role","option");button.textContent=label;
     button.addEventListener("click",()=>useAddressSuggestion(item));addressBox.appendChild(button);
    });
-   addressBox.classList.remove("hidden");addressStatus.textContent="Choose the correct address from the suggestions.";
+   addressBox.classList.remove("hidden");
+   addressStatus.textContent=isFullPostcode?"Choose a street suggestion. If the house number is not shown, add it to Full property address.":"Choose the correct address from the suggestions.";
   }catch(error){if(error.name==="AbortError")return;console.error("Measurement address lookup failed",error);hideAddressSuggestions();addressStatus.textContent="Address lookup unavailable. Check the API key and internet connection, or enter the address manually.";}
  };
  addressInput.addEventListener("input",()=>{clearTimeout(addressSearchTimer);addressSearchTimer=setTimeout(searchMeasurementAddress,450);});
