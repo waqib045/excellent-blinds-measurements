@@ -22,11 +22,27 @@
 .product-toggle{min-width:34px;width:34px;height:32px;padding:0;font-size:20px;line-height:1;border-radius:9px;display:grid;place-items:center;flex:0 0 34px}
 .top-appointment-alert{display:grid;gap:10px;margin:12px 0}.top-alert-panel{border-radius:14px;padding:14px;box-shadow:0 5px 16px #18334a12}.top-alert-panel h2{margin:0;font-size:16px}.top-alert-panel p{margin:5px 0;color:inherit}.top-fit-alert{border:1px solid #b91c1c;background:linear-gradient(135deg,#b91c1c,#e03131);color:#fff}.top-measure-alert{border:1px solid #16804a;background:linear-gradient(135deg,#087443,#15965b);color:#fff}.top-alert-panel button{background:#fff;padding:8px 11px}.top-fit-alert button{color:#991b1b}.top-measure-alert button{color:#08613a}.top-alert-details{margin-top:10px;border-top:1px solid #ffffff70;padding-top:8px}.top-alert-item{padding:8px 0;border-bottom:1px solid #ffffff55}.top-alert-item:last-child{border-bottom:0}.home-action-row{display:flex;gap:9px;flex-wrap:wrap}.home-action-row button{flex:1;min-width:145px}.measurement-card{border:1px solid #c9dced;background:#f8fbff}.measurement-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.measurement-head h2{margin:0}.measurement-head button{padding:8px 12px}.measurement-item{border-top:1px solid #dce8f2;padding:10px 0 2px;margin-top:9px}.measurement-item p{margin:3px 0;font-size:12px;color:var(--muted)}.measurement-item .actions{margin-top:8px}.measurement-item button{font-size:12px;padding:9px 10px}.measurement-reminder{background:#fff8e8;border:1px solid #f0d99d;border-radius:9px;padding:8px;margin-top:7px;font-size:12px;color:#70551b}.measurement-sms-options{display:grid;gap:6px;margin-top:8px}.measurement-sms-options button{width:100%;text-align:left;background:#eef5fb;color:#174e78}@media(max-width:520px){.measurement-head{align-items:flex-start}.measurement-head button{flex:0 0 auto}.measurement-item .actions button{min-width:100%}}
 .measurement-blind-accordion{border:1px solid #c9dced;background:#fff;border-radius:10px;padding:0 11px;margin:0 0 12px}.measurement-blind-accordion summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:700;color:var(--dark);display:flex;align-items:center;justify-content:space-between;gap:8px}.measurement-blind-accordion summary::-webkit-details-marker{display:none}.measurement-blind-accordion summary:after{content:"＋";font-size:18px;color:var(--blue)}.measurement-blind-accordion[open] summary:after{content:"−"}.measurement-blind-accordion summary .small{font-weight:400;text-align:right}
+
+/* Compact dashboard shortcuts: intentionally small on phones and desktop. */
+.quick-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.quick-tile{appearance:none;min-width:0;min-height:64px;padding:7px 3px 6px;border-radius:11px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 9px rgba(25,45,70,.07);transition:transform .18s ease,box-shadow .18s ease;animation:quickPulse 3.8s ease-in-out infinite}
+.quick-tile:nth-child(2){animation-delay:.45s}.quick-tile:nth-child(3){animation-delay:.9s}.quick-tile:nth-child(4){animation-delay:1.35s}
+.quick-tile:active{transform:scale(.96)}.quick-tile:focus-visible{outline:3px solid #172433;outline-offset:2px}
+.quick-icon{font-size:15px;line-height:1.1}.quick-count{font-size:18px;line-height:1.05;font-weight:800}.quick-label{font-size:9px;line-height:1.15;font-weight:800;text-align:center;white-space:nowrap;letter-spacing:.05px}
+.quick-fitting{background:linear-gradient(145deg,#fff0f0,#ffe1e1);border-color:#f4caca;color:#b42318}.quick-measure{background:linear-gradient(145deg,#edf6ff,#dceeff);border-color:#c7def5;color:#1769aa}.quick-quotes{background:linear-gradient(145deg,#fff7e9,#ffebce);border-color:#f0d9ae;color:#a45a00}.quick-completed{background:linear-gradient(145deg,#edfaf2,#dcf3e5);border-color:#c5e6d0;color:#187343}
+@keyframes quickPulse{0%,100%{box-shadow:0 3px 9px rgba(25,45,70,.07)}50%{box-shadow:0 4px 12px rgba(25,45,70,.13)}}
+@media(max-width:360px){.quick-overview{gap:5px}.quick-tile{min-height:59px;padding:6px 1px}.quick-label{font-size:8px}.quick-count{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.quick-tile{animation:none;transition:none}}
 </style></head>
 <body>
 <header><div class="header-inner"><div class="header-brand"><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"></div><button type="button" class="header-search" id="headerSearch">🔎 Find Customer</button></div><p class="header-subtitle">Customer &amp; Window Measurements Management</p></header>
 <main>
-<section id="home"><div class="card new-customer-card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><div class="home-action-row"><button class="primary" id="newCustomer">＋ New Customer</button><button class="secondary" type="button" id="openMeasurementAppointments">📏 Measurement Appointment</button></div></div><div class="top-appointment-alert" id="topAppointmentAlert" aria-live="polite"></div><div class="card fitting-alert-card" id="tomorrowFittingAlert" aria-live="polite"></div>
+<section id="home"><div class="quick-overview" aria-label="Quick appointment and job overview">
+<button type="button" class="quick-tile quick-fitting" id="quickFitting" aria-label="Fitting appointments"><span class="quick-icon" aria-hidden="true">🔧</span><span class="quick-count" id="quickFittingCount">0</span><span class="quick-label">FITTING</span></button>
+<button type="button" class="quick-tile quick-measure" id="quickMeasurement" aria-label="Measurement appointments"><span class="quick-icon" aria-hidden="true">📏</span><span class="quick-count" id="quickMeasurementCount">0</span><span class="quick-label">MEASURE</span></button>
+<button type="button" class="quick-tile quick-quotes" id="quickQuotes" aria-label="Saved quotations"><span class="quick-icon" aria-hidden="true">📄</span><span class="quick-count" id="quickQuotesCount">0</span><span class="quick-label">QUOTES</span></button>
+<button type="button" class="quick-tile quick-completed" id="quickCompleted" aria-label="Completed jobs"><span class="quick-icon" aria-hidden="true">✓</span><span class="quick-count" id="quickCompletedCount">0</span><span class="quick-label">COMPLETED</span></button>
+</div><div class="card new-customer-card"><h2>New customer</h2><p class="small">Record customer details, window measurements, deposit and customer approval.</p><div class="home-action-row"><button class="primary" id="newCustomer">＋ New Customer</button><button class="secondary" type="button" id="openMeasurementAppointments">📏 Measurement Appointment</button></div></div><div class="top-appointment-alert" id="topAppointmentAlert" aria-live="polite"></div><div class="card fitting-alert-card" id="tomorrowFittingAlert" aria-live="polite"></div>
 <div class="card" id="cloudBackupCard"><h2>☁️ Cloud Backup &amp; Restore</h2><p class="small">Your customer records, measurements, quotations, invoices and measurement appointments are copied to your private Google Drive backup.</p><div class="actions"><button type="button" class="secondary" id="backupNowBtn">Back up now</button><button type="button" class="secondary" id="restoreBackupBtn">Restore latest backup</button></div><p class="hint" id="backupStatus" aria-live="polite">Automatic backup sync is ready.</p><p class="hint">Daily backup runs shortly after midnight. Restore only happens when you press the button.</p></div>
 <div class="card review-card" id="completedReviewRequests" aria-live="polite"></div><h1>Sales Overview</h1>
 <div class="card dashboard-card"><div class="dashboard-month"><label for="dashboardMonth">Monthly overview</label><input id="dashboardMonth" type="month"></div>
@@ -154,7 +170,7 @@ function renderTopAppointmentAlert(){
  });
 }
 let measurementAppointments=JSON.parse(localStorage.getItem("excellentBlindsMeasurementAppointments")||"[]");
-function saveMeasurementAppointments(){localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));renderMeasurementAppointments();renderTopAppointmentAlert();queueCloudBackup();}
+function saveMeasurementAppointments(){localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));renderMeasurementAppointments();renderTopAppointmentAlert();updateQuickOverview();queueCloudBackup();}
 // Cloud backup: keep the latest complete app snapshot in the private Drive backup folder.
 let backupSyncTimer=null;
 function appBackupSnapshot(){return {schema:1,createdAt:new Date().toISOString(),records:records,measurementAppointments:measurementAppointments};}
@@ -232,10 +248,27 @@ function renderCompletedReviewRequests(){
   r.reviewRequestDismissedAt=new Date().toISOString();persist();
  }));
 }
+function updateQuickOverview(){
+ const fittingCount=records.filter(r=>String(r.fittingDate||"").trim()&&!r.fittingCompleted).length;
+ const measurementCount=measurementAppointments.filter(a=>!a.completed&&!a.dismissed).length;
+ const quoteCount=records.filter(r=>String(r.docType||"Quotation").toLowerCase()==="quotation").length;
+ const completedCount=records.filter(r=>String(r.docType||"").toLowerCase()==="invoice").length;
+ const values={quickFittingCount:fittingCount,quickMeasurementCount:measurementCount,quickQuotesCount:quoteCount,quickCompletedCount:completedCount};
+ Object.entries(values).forEach(([id,value])=>{const el=$(id);if(el)el.textContent=String(value);});
+}
+function setupQuickOverview(){
+ const openAccordion=(selector)=>{const el=document.querySelector(selector);if(el){el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"});}};
+ $("quickFitting").onclick=()=>openAccordion(".invoice-accordion");
+ $("quickMeasurement").onclick=()=>{$("measurementPage").classList.remove("hidden");$("home").classList.add("hidden");$("measurementAppointmentsCard").classList.remove("hidden");renderMeasurementAppointments();window.scrollTo({top:0,behavior:"smooth"});};
+ $("quickQuotes").onclick=()=>openAccordion(".quote-accordion");
+ $("quickCompleted").onclick=()=>openAccordion(".invoice-accordion");
+ updateQuickOverview();
+}
 function renderDashboard(){
  renderTomorrowFittingAlert();
  renderMeasurementAppointments();
  renderCompletedReviewRequests();
+ updateQuickOverview();
  const month=$("dashboardMonth").value||new Date().toISOString().slice(0,7);
  const monthRecords=records.filter(r=>(r.jobDate||"").slice(0,7)===month);
  const quotes=monthRecords.filter(r=>(r.docType||"Quotation").toLowerCase()==="quotation");
@@ -527,5 +560,5 @@ if(productBreakdownToggle&&productBreakdownContent){
 $("saveChanges").onclick=saveCustomerChangesOnly;
 $("saveAndSendQuote").onclick=()=>saveAndSendDocument("quotation");
 $("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
-$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{const panel=$("searchAccordion");panel.open=true;panel.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("filterName").focus(),350);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{const panel=$("searchAccordion");panel.open=true;panel.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("filterName").focus(),350);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();setupQuickOverview();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
 </script></body></html>
