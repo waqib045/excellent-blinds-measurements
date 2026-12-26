@@ -109,11 +109,14 @@ function renderTomorrowFittingAlert(){
  }
  const details=upcoming.map(r=>{
   const isToday=String(r.fittingDate||"").slice(0,10)===todayKey;
+  const fittingTime=String(r.fittingTime||"the agreed appointment time");
   const templates=[
    ["Assalamu Alaikum","Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
    ["Hello","Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes."],
    ["Traffic delay","Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience."],
-   ["Running late","Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."]
+   ["Running late","Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."],
+   ["Today’s fitting reminder","Assalamu Alaikum, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+fittingTime+". We will arrive during this time slot and will call or message you again before we arrive. Thank you."],
+   ["Today’s fitting reminder (Hello)","Hello, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+fittingTime+". We will arrive during this time slot and will call or message you again before we arrive. Thank you."]
   ];
   return '<div class="fitting-alert-item"><strong>'+esc(r.name||"Customer")+'</strong><p><b>'+(isToday?'Today’s fitting':'Tomorrow’s fitting')+'</b> · '+esc(r.fittingDate||"")+'</p><p>📍 '+esc(r.address||"Address not entered")+'</p><p>Postcode: '+esc(r.postcode||"Not entered")+'</p><p>Phone: '+esc(r.phone||"Not entered")+'</p><p>Fitting time: '+esc(r.fittingTime||"Not entered")+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(r.phone||"").replace(/[^+\d]/g,""))+'">Call</a><button type="button" class="secondary" data-sms-toggle="'+esc(r.id)+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([r.address,r.postcode].filter(Boolean).join(", ")||r.postcode||"")+'">Navigation</a><button type="button" class="primary" data-complete-fitting="'+esc(r.id)+'">Complete</button></div><div class="fitting-sms-options hidden" data-sms-options="'+esc(r.id)+'">'+templates.map((t,i)=>'<button type="button" data-send-sms="'+esc(r.id)+'" data-template="'+i+'">'+esc(t[0])+'</button>').join("")+'</div></div>';
  }).join("");
@@ -131,7 +134,9 @@ function renderTomorrowFittingAlert(){
   "Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
   "Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
   "Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience.",
-  "Hello, I am running slightly behind schedule. I will keep you updated on my arrival time."
+  "Hello, I am running slightly behind schedule. I will keep you updated on my arrival time.",
+  "Assalamu Alaikum, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+String(r.fittingTime||"the agreed appointment time")+". We will arrive during this time slot and will call or message you again before we arrive. Thank you.",
+  "Hello, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+String(r.fittingTime||"the agreed appointment time")+". We will arrive during this time slot and will call or message you again before we arrive. Thank you."
  ];
  box.querySelectorAll("[data-send-sms]").forEach(btn=>btn.addEventListener("click",()=>{
   const r=records.find(x=>String(x.id)===btn.getAttribute("data-send-sms"));if(!r||!String(r.phone||"").trim()){alert("No customer phone number is saved for this job.");return;}
