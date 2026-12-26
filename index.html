@@ -130,18 +130,20 @@ function renderTomorrowFittingAlert(){
   const panel=box.querySelector('[data-sms-options="'+CSS.escape(btn.getAttribute("data-sms-toggle"))+'"]');
   if(panel)panel.classList.toggle("hidden");
  }));
- const smsTemplates=[
-  "Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
-  "Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
-  "Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience.",
-  "Hello, I am running slightly behind schedule. I will keep you updated on my arrival time.",
-  "Assalamu Alaikum, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+String(r.fittingTime||"the agreed appointment time")+". We will arrive during this time slot and will call or message you again before we arrive. Thank you.",
-  "Hello, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+String(r.fittingTime||"the agreed appointment time")+". We will arrive during this time slot and will call or message you again before we arrive. Thank you."
- ];
  box.querySelectorAll("[data-send-sms]").forEach(btn=>btn.addEventListener("click",()=>{
-  const r=records.find(x=>String(x.id)===btn.getAttribute("data-send-sms"));if(!r||!String(r.phone||"").trim()){alert("No customer phone number is saved for this job.");return;}
-  const number=String(r.phone).replace(/[^+\d]/g,"");
-  location.href='sms:'+number+'?body='+encodeURIComponent(smsTemplates[Number(btn.getAttribute("data-template"))]||smsTemplates[1]);
+  const r=records.find(x=>String(x.id)===btn.getAttribute("data-send-sms"));
+  if(!r||!String(r.phone||"").trim()){alert("No customer phone number is saved for this job.");return;}
+  const fittingTime=String(r.fittingTime||"the agreed appointment time");
+  const smsTemplates=[
+   "Assalamu Alaikum, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
+   "Hello, this is Excellent Blinds. I am on my way and should reach you in approximately 30 minutes.",
+   "Hello, I am on my way to your property. There is some traffic, so I may be slightly delayed. Thank you for your patience.",
+   "Hello, I am running slightly behind schedule. I will keep you updated on my arrival time.",
+   "Assalamu Alaikum, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+fittingTime+". We will arrive during this time slot and will call or message you again before we arrive. Thank you.",
+   "Hello, this is Excellent Blinds. Just a reminder that your fitting appointment is booked for today between "+fittingTime+". We will arrive during this time slot and will call or message you again before we arrive. Thank you."
+  ];
+  const message=smsTemplates[Number(btn.getAttribute("data-template"))]||smsTemplates[1];
+  location.href='sms:'+String(r.phone).replace(/[^+\\d]/g,"")+'?body='+encodeURIComponent(message);
  }));
 }
 function renderTopAppointmentAlert(){
