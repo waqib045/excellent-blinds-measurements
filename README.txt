@@ -1,9 +1,7 @@
-Excellent Blinds App - Quotations navigation update
+Excellent Blinds Management App update
 
-Changes:
-- Removed the separate QUOTES shortcut tile from the top quick overview to avoid duplicate quotation counts.
-- Made the QUOTATIONS tile in Sales Overview clickable. Clicking it opens and scrolls to the Saved Quotations accordion below.
-- The Saved Quotations section remains collapsible using its plus/minus control.
+Replace the existing index.html in your GitHub repository with the index.html in this folder.
+Do not change Google Apps Script for this update.
+All existing customer records remain stored in the browser under the existing localStorage key.
 
-Only index.html is changed. No Google Apps Script changes are required.
-Keep existing customer records and backup settings unchanged.
+Update: Saved Quotations list is now located inside the Sales Overview card; the dashboard QUOTES shortcut remains active.
