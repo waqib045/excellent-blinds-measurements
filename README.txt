@@ -1,5 +1,9 @@
-Excellent Blinds app update
+Excellent Blinds App - Quotations navigation update
 
-Replace the existing index.html in your GitHub repository with this index.html.
-Keep all other existing files (including logo.png and service-worker.js) unchanged.
-No Google Apps Script changes are required for this front-end update.
+Changes:
+- Removed the separate QUOTES shortcut tile from the top quick overview to avoid duplicate quotation counts.
+- Made the QUOTATIONS tile in Sales Overview clickable. Clicking it opens and scrolls to the Saved Quotations accordion below.
+- The Saved Quotations section remains collapsible using its plus/minus control.
+
+Only index.html is changed. No Google Apps Script changes are required.
+Keep existing customer records and backup settings unchanged.
