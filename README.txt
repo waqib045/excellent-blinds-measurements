@@ -1,6 +1,12 @@
-Excellent Blinds update
+Excellent Blinds app update
 
-Replace the existing index.html in your GitHub repository with this index.html.
-Do not delete or reset browser data. The app continues using the existing localStorage key excellentBlindsRecords.
+Upload index.html from this folder to replace the current GitHub Pages index.html.
+Do not reset browser data or change Google Apps Script.
 
-Save & Send Quotation and Save & Send Invoice now save the record first, refresh the saved lists and dashboard totals, then show WhatsApp and Email choices. The PDF is generated when the user chooses a sending method.
+Changes:
+- Adds a separate Saved Invoices section with View/Send, Edit and Delete actions.
+- Keeps invoice records in Pending Fittings until marked complete, and in Completed Jobs after completion.
+- Saves the record to localStorage before showing the success and WhatsApp/Email choice dialog.
+- Refreshes dashboard and document lists after save.
+
+JavaScript syntax checked with Node.js. Live browser/mobile sharing has not been tested.
