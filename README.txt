@@ -1,11 +1,6 @@
-Excellent Blinds quotation sending fix
+Excellent Blinds update
 
-Replace the existing index.html in the GitHub repository with the index.html in this ZIP.
+Replace the existing index.html in your GitHub repository with this index.html.
+Do not delete or reset browser data. The app continues using the existing localStorage key excellentBlindsRecords.
 
-What changed:
-- Fixed a JavaScript syntax issue in the Save & Send Quotation / Invoice handler that could stop the button from responding.
-- The quotation or invoice is saved locally first.
-- A clear dialog then offers Send by WhatsApp or Send by Email.
-- Existing customer records and the localStorage key excellentBlindsRecords are preserved by this code change.
-
-Google Apps Script was not changed.
+Save & Send Quotation and Save & Send Invoice now save the record first, refresh the saved lists and dashboard totals, then show WhatsApp and Email choices. The PDF is generated when the user chooses a sending method.

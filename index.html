@@ -36,7 +36,7 @@
 
 
 .measurement-list-accordion{margin-top:12px;border:1px solid #dce5ed;border-radius:12px;background:#fff;overflow:hidden}.measurement-list-accordion>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:700;color:#174d73;background:#f2f7fb}.measurement-list-accordion>summary::-webkit-details-marker{display:none}.measurement-list-accordion[open]>summary{border-bottom:1px solid #dce5ed}.measurement-list-accordion #measurementAppointmentsList{padding:10px}
-</style></head>
+.document-send-overlay{position:fixed;inset:0;z-index:9999;background:rgba(12,22,34,.62);display:flex;align-items:center;justify-content:center;padding:18px}.document-send-overlay.hidden{display:none!important}.document-send-dialog{width:min(100%,460px);background:#fff;color:#1d2935;border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.28)}.document-send-dialog h2{margin:0 0 10px;font-size:20px}.document-send-dialog p{line-height:1.5}.document-send-dialog .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.document-send-dialog .actions button{flex:1 1 150px;min-height:46px}.document-send-dialog>#closeDocumentSendChoice{width:100%}</style></head>
 <body>
 <header><div class="header-inner"><div class="header-brand"><img src="logo.png" alt="Excellent Blinds logo" onerror="this.style.display='none'"></div><button type="button" class="header-search" id="headerSearch">🔎 Find Customer</button></div><p class="header-subtitle">Customer &amp; Window Measurements Management</p></header>
 <main>
@@ -67,6 +67,14 @@
 <div class="actions"><button class="primary" id="saveChanges" type="button" hidden>Done</button><button class="primary" id="saveAndSendQuote" type="button">Save &amp; Send Quotation</button><button class="secondary" id="saveAndSendInvoice" type="button">Save &amp; Send Invoice</button></div><p class="hint">Records are stored in this browser on this device. Export/backup your records regularly.</p></section>
 <section id="detail" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="detailBack">← Back</button><button class="secondary" id="editDetail">Edit</button><button class="secondary" id="printSaved">Create / Print PDF</button><button class="danger" id="deleteCustomer">Delete</button></div><div id="detailContent" class="card"></div><div class="card"><h2>Send quotation / invoice</h2><p class="small">Choose Email or WhatsApp. The app will create the PDF and open your phone share menu so you can send the actual attachment.</p><div class="actions"><button class="secondary" id="emailShare">Send by Email</button><button class="secondary" id="whatsappShare">Send by WhatsApp</button></div><p class="notice">On Android, choose Gmail or WhatsApp from the share menu. If your browser does not support PDF sharing, the PDF will download first and you can attach it manually.</p></div></section>
 </main><footer>Excellent Blinds Ltd · Info@excellentblinds.uk · www.excellentblinds.uk · 0800 368 0277 / 07453 882 877</footer><div id="printArea" class="hidden"></div>
+<div id="documentSendChoice" class="document-send-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="documentSendChoiceTitle" aria-hidden="true">
+ <div class="document-send-dialog">
+  <h2 id="documentSendChoiceTitle">Document saved successfully</h2>
+  <p id="documentSendChoiceText">Choose how you would like to send the PDF.</p>
+  <div class="actions"><button type="button" class="primary" id="sendSavedByWhatsApp">Send by WhatsApp</button><button type="button" class="secondary" id="sendSavedByEmail">Send by Email</button></div>
+  <button type="button" class="secondary" id="closeDocumentSendChoice">Close</button>
+ </div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -558,27 +566,29 @@ function sendFittingDateChangeEmailRequest(previousRecord, updatedRecord){
   body:JSON.stringify(payload)
  }).catch(err=>console.error("Fitting date change email request failed",err));
 }
+function showDocumentSendChoice(r){
+ const modal=$("documentSendChoice");
+ if(!modal)return;
+ $("documentSendChoiceTitle").textContent=`${r.docType} saved successfully`;
+ $("documentSendChoiceText").textContent=`Your ${r.docType.toLowerCase()} has been saved in Saved ${r.docType}s. How would you like to send the PDF to ${r.name}?`;
+ modal.classList.remove("hidden");
+ modal.setAttribute("aria-hidden","false");
+}
+function closeDocumentSendChoice(){const modal=$("documentSendChoice");if(modal){modal.classList.add("hidden");modal.setAttribute("aria-hidden","true");}}
 async function saveAndSendDocument(kind){
  const r=collect();if(!r)return;
- if(!String(r.email||"").trim()){
-  alert("Please enter the customer's email address before sending.");return;
- }
  r.docType=kind==="invoice"?"Invoice":"Quotation";
  $("docType").value=r.docType;
- const i=records.findIndex(x=>x.id===r.id);
+ const i=records.findIndex(x=>String(x.id)===String(r.id));
  if(i>=0)records[i]=r;else records.push(r);
- persist();currentId=r.id;
+ currentId=r.id;detailId=r.id;
  try{
-  const blob=await createPdfBlob(r,{customerCopy:true});
-  const base64=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=reject;reader.readAsDataURL(blob);
-  });
-  const payload={token:SAME_DAY_EMAIL_SECRET,action:"sendDocumentEmail",documentType:r.docType,customer:{id:r.id,name:r.name,email:r.email,phone:r.phone,postcode:r.postcode,address:r.address,fittingDate:r.fittingDate,fittingTime:r.fittingTime,docNumber:r.docNumber,total:r.total,deposit:r.deposit,balance:r.balance},pdfBase64:base64,pdfFileName:`${r.docType}-${(r.name||"Customer").replace(/[^a-z0-9]+/gi,"-")}.pdf`};
-  await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-  alert(`${r.docType} saved on this device. The email request has been submitted to Google Apps Script. Please check the business Gmail Sent folder to confirm delivery.`);
+  persist();
+  renderDashboard();renderDocumentLists();updateQuickOverview();
   show("home");
+  showDocumentSendChoice(r);
  }catch(err){
-  alert(`${r.docType} has been saved on this device, but the email could not be submitted: `+(err&&err.message?err.message:"Unknown error"));
+  alert(`The ${r.docType.toLowerCase()} could not be saved: `+(err&&err.message?err.message:"Storage error")+". Please do not close the app. Export a backup before trying again.");
  }
 }
 // Save edits without creating or emailing a new quotation or invoice.
@@ -664,6 +674,9 @@ if(productBreakdownToggle&&productBreakdownContent){
 $("saveChanges").onclick=saveCustomerChangesOnly;
 $("saveAndSendQuote").onclick=()=>saveAndSendDocument("quotation");
 $("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
+$("sendSavedByWhatsApp").onclick=()=>{closeDocumentSendChoice();shareRecord("whatsapp");};
+$("sendSavedByEmail").onclick=()=>{closeDocumentSendChoice();shareRecord("email");};
+$("closeDocumentSendChoice").onclick=closeDocumentSendChoice;
 $("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{show("home");const panel=$("searchAccordion");panel.open=true;renderList();setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"start"});$("filterName").focus();},180);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();setupQuickOverview();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
 
 // Reliable delegated message-menu handling for fitting and measurement appointments.
