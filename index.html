@@ -161,7 +161,7 @@ function renderTopAppointmentAlert(){
  const makePanel=(kind,items,cls,icon,label)=>{
   if(!items.length)return '';
   const id=kind.toLowerCase()+"TopDetails",btnId="toggle"+kind+"TopDetails";
-  const detail=items.map(a=>{const isToday=String(a.date)===tk;return '<div class="top-alert-item '+(kind==='Measurement'&&isToday?'today-measurement':'')+'"><strong>'+esc(a.name)+(kind==='Measurement'&&isToday?'<span class="today-measurement-tag">TODAY · DUE</span>':'')+'</strong><p>'+(isToday?'Today':'Tomorrow')+' · '+esc(a.date||'')+' · '+esc(a.time||'Time not set')+'</p><p>📍 '+esc(a.address||'')+' '+esc(a.postcode||'')+'</p><p>Phone: '+esc(a.phone||'Not entered')+' · Email: '+esc(a.email||'Not entered')+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(a.phone||'').replace(/[^+\d]/g,''))+'">Call</a><button type="button" class="secondary" data-top-message="'+esc(a.id)+'" data-top-kind="'+kind+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([a.address,a.postcode].filter(Boolean).join(', ')||a.postcode||'')+'">Navigation</a><button type="button" class="primary" data-top-complete="'+esc(a.id)+'" data-top-kind="'+kind+'">Complete</button></div></div>';}).join('');
+  const detail=items.map(a=>{const isToday=String(a.date)===tk;return '<div class="top-alert-item '+(kind==='Measurement'&&isToday?'today-measurement':'')+'"><strong>'+esc(a.name)+(kind==='Measurement'&&isToday?'<span class="today-measurement-tag">TODAY · DUE</span>':'')+'</strong><p>'+(isToday?'Today':'Tomorrow')+' · '+esc(a.date||'')+' · '+esc(a.time||'Time not set')+'</p><p>📍 '+esc(a.address||'')+' '+esc(a.postcode||'')+'</p><p>Phone: '+esc(a.phone||'Not entered')+' · Email: '+esc(a.email||'Not entered')+'</p><div class="actions"><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" href="tel:'+encodeURIComponent(String(a.phone||'').replace(/[^+\d]/g,''))+'">Call</a><button type="button" class="secondary" data-top-message="'+esc(a.id)+'" data-top-kind="'+kind+'">Message</button><a class="secondary" style="display:inline-block;text-align:center;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([a.address,a.postcode].filter(Boolean).join(', ')||a.postcode||'')+'">Navigation</a><button type="button" class="primary" data-top-complete="'+esc(a.id)+'" data-top-kind="'+kind+'">Complete</button></div><div class="top-sms-options hidden" data-top-sms-options="'+esc(a.id)+'" data-top-sms-kind="'+kind+'" style="display:none;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" data-top-sms-template="0">Reminder</button><button type="button" data-top-sms-template="1">On my way · 30 min</button><button type="button" data-top-sms-template="2">Traffic delay</button><button type="button" data-top-sms-template="3">Running slightly late</button></div></div>';}).join('');
   const todayCount=kind==='Measurement'?items.filter(a=>String(a.date)===tk).length:0;return '<section class="top-alert-panel '+cls+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>'+icon+' '+label+'</h2><span><strong>'+items.length+' due</strong>'+(todayCount?'<span class="today-due-badge" style="margin-left:7px">'+todayCount+' TODAY</span>':'')+'</span></div><p>'+items.length+' '+(items.length===1?'appointment':'appointments')+' · Today and tomorrow</p><button type="button" id="'+btnId+'">View details ＋</button><div class="top-alert-details hidden" id="'+id+'">'+detail+'</div></section>';
  };
  box.innerHTML=makePanel('Fitting',fits,'top-fit-alert','🔧','Fitting appointments')+makePanel('Measurement',measures,'top-measure-alert','📏','Measurement appointments');
@@ -173,12 +173,36 @@ function renderTopAppointmentAlert(){
   renderTopAppointmentAlert();
  });
  box.querySelectorAll('[data-top-message]').forEach(btn=>btn.onclick=()=>{
-  const kind=btn.dataset.topKind,id=btn.dataset.topMessage;
+  const id=btn.dataset.topMessage;
+  const panel=box.querySelector('[data-top-sms-options="'+CSS.escape(id)+'"]');
+  if(!panel)return;
+  const isHidden=panel.style.display==='none'||!panel.style.display;
+  panel.style.display=isHidden?'flex':'none';
+ });
+ box.querySelectorAll('[data-top-sms-template]').forEach(btn=>btn.onclick=()=>{
+  const panel=btn.closest('[data-top-sms-options]');if(!panel)return;
+  const kind=panel.dataset.topSmsKind,id=panel.dataset.topSmsOptions;
   const a=kind==='Fitting'?records.find(x=>String(x.id)===String(id)):measurementAppointments.find(x=>String(x.id)===String(id));
   if(!a||!String(a.phone||'').trim()){alert('No customer phone number is saved.');return;}
   const number=String(a.phone).replace(/[^+\\d]/g,'');
-  const message=kind==='Measurement'?'Assalamu Alaikum, this is Excellent Blinds. I am on my way to measure your windows.':'Assalamu Alaikum, this is Excellent Blinds. I am on my way for your fitting appointment.';
-  location.href='sms:'+number+'?body='+encodeURIComponent(message);
+  const customerName=String(a.name||'Customer').trim().split(/\\s+/)[0];
+  const greeting='Assalamu Alaikum '+customerName+',';
+  const index=Number(btn.dataset.topSmsTemplate);
+  const date=searchDateLabel(kind==='Fitting'?(a.fittingDate||''):(a.date||''));
+  const time=kind==='Fitting'?(a.fittingTime||'the agreed time'):(a.time||'the agreed time');
+  const templates=kind==='Fitting' ? [
+   greeting+' this is Excellent Blinds. Just a reminder that your blind fitting is booked for '+date+' at '+time+'. We look forward to seeing you.',
+   greeting+' this is Excellent Blinds. I am on my way for your blind fitting and expect to arrive in approximately 30 minutes.',
+   greeting+' I am on my way for your blind fitting, but traffic is causing a short delay. I will update you if needed. Thank you for your patience.',
+   greeting+' this is Excellent Blinds. I am running slightly late for your blind fitting. Thank you for your patience. I will be with you as soon as possible.'
+  ] : [
+   greeting+' this is Excellent Blinds. Just a reminder that your window measurement appointment is booked for '+date+' at '+time+'. We look forward to seeing you.',
+   greeting+' this is Excellent Blinds. I am on my way to measure your windows and expect to arrive in approximately 30 minutes.',
+   greeting+' I am on my way for your window measurement, but traffic is causing a short delay. I will update you if needed. Thank you for your patience.',
+   greeting+' this is Excellent Blinds. I am running slightly late for your window measurement. Thank you for your patience. I will be with you as soon as possible.'
+  ];
+  if(!templates[index])return;
+  location.href='sms:'+number+'?body='+encodeURIComponent(templates[index]);
  });
 }
 let measurementAppointments=JSON.parse(localStorage.getItem("excellentBlindsMeasurementAppointments")||"[]");

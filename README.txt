@@ -1,1 +1,1 @@
-Excellent Blinds app update. Replace the existing index.html in your GitHub repository with this file. No Google Apps Script change is required. Existing app records and localStorage keys are preserved.
+Excellent Blinds update: restores the four selectable SMS message templates from the dashboard appointment Message button for both Measurement and Fitting. Other app features and stored data keys are unchanged. Replace only index.html in GitHub Pages. No Apps Script change required.
