@@ -56,7 +56,6 @@
 <div class="card product-card"><div class="product-head"><h2 style="margin:0">Blind sales breakdown</h2><div style="display:flex;align-items:center;gap:8px"><span class="pill" id="productPeriod">This month</span><button type="button" class="secondary product-toggle" id="productBreakdownToggle" aria-expanded="false" aria-controls="productBreakdownContent" aria-label="Expand blind sales breakdown">＋</button></div></div><div id="productBreakdownContent" class="hidden"><div class="product-chart" id="productChart" aria-label="Sales by blind type"></div><div class="product-legend" id="productBreakdown"><div class="product-empty">No invoiced blind sales recorded for this period yet.</div></div><div class="product-foot"><span>Total blinds sold</span><strong id="productQtyTotal">0</strong></div></div></div>
 <details class="doc-accordion search-accordion" id="searchAccordion"><summary><span>Find a Customer / Search Records</span></summary><div class="doc-list"><div class="field"><label>Customer name</label><input id="filterName" placeholder="Enter customer name"></div><div class="field"><label>Postcode</label><input id="filterPostcode" placeholder="Enter postcode"></div><div class="two"><div class="field"><label>From date</label><input id="filterFrom" type="date"></div><div class="field"><label>To date</label><input id="filterTo" type="date"></div></div><div class="actions"><button class="primary" id="searchRecords" type="button">Search records</button><button class="secondary" id="clearFilters" type="button">Clear filters</button></div><p class="hint">Enter any one detail, such as customer name, postcode, job date or fitting date, then press Search.</p><div id="resultCount" class="small"></div><div id="savedList"><p class="small">Enter search details to find a customer.</p></div></div></details>
 <details class="doc-accordion quote-accordion"><summary><span>Saved Quotations</span><span class="pill" id="savedQuoteCount">0</span></summary><div class="doc-list" id="savedQuotesList"><p class="small">No saved quotations.</p></div></details>
-<details class="doc-accordion invoice-accordion saved-invoices-accordion" id="savedInvoicesAccordion"><summary><span>📄 Saved Invoices</span><span class="pill" id="savedInvoiceCount">0</span></summary><div class="doc-list" id="savedInvoicesList"><p class="small">No saved invoices.</p></div></details>
 <details class="doc-accordion invoice-accordion pending-fitting-accordion" id="pendingFittingsAccordion"><summary><span>🔧 Pending Fittings</span><span class="pill" id="pendingFittingCount">0</span></summary><div class="doc-list" id="pendingFittingsList"><p class="small">No pending fittings.</p></div></details><details class="doc-accordion invoice-accordion completed-jobs-accordion" id="completedJobsAccordion"><summary><span>✓ Completed Jobs</span><span class="pill" id="completedJobsCount">0</span></summary><div class="doc-list" id="completedJobsList"><p class="small">No completed jobs.</p></div></details>
 </section>
 <section id="measurementPage" class="hidden"><div class="actions" style="margin-bottom:12px"><button class="secondary" id="measurementBackHome" type="button">← Back to Dashboard</button></div><h1>📏 Measurement Appointments</h1><div class="card measurement-card hidden" id="measurementAppointmentsCard"><div class="measurement-head"><div><h2>📏 Measurement appointments</h2><p class="small">Book and manage customer measurement visits.</p></div><button type="button" class="secondary" id="toggleMeasurementForm">＋ Add</button></div><div id="measurementFormWrap" class="hidden"><div class="field"><label>Customer name *</label><input id="measurementName" placeholder="Customer full name"></div><div class="two"><div class="field"><label>Email address</label><input id="measurementEmail" type="email" placeholder="customer@email.com"></div><div class="field"><label>Phone number</label><input id="measurementPhone" type="tel" placeholder="07..."></div></div><div class="field"><label>Full property address</label><textarea id="measurementAddress" rows="2" placeholder="House number, street name, town / city"></textarea></div><div class="two"><div class="field"><label>Postcode</label><input id="measurementPostcode" placeholder="Postcode"></div><div class="field"><label>Measurement date *</label><input id="measurementDate" type="date"></div></div><div class="field"><label>Custom time *</label><input id="measurementTime" placeholder="e.g. 10:30 AM"></div><details class="measurement-blind-accordion"><summary>🪟 Blind type <span class="small">Select the customer's preferred blind</span></summary><div class="field" style="margin:10px 0 0"><label for="measurementBlindType">Which blind does the customer need?</label><select id="measurementBlindType"><option value="">Not decided yet</option><option>Vertical Blinds</option><option>Roller Blinds</option><option>Wood Venetian Blinds</option><option>Real Wood Venetian Blinds</option><option>Aluminium Venetian Blinds</option><option>Perfect Fit Blinds</option><option>Pleated Perfect Fit Blinds</option><option>Pleated Blinds</option><option>Skylight / Velux Blinds</option><option>Day &amp; Night Blinds</option><option>Roman Blinds</option><option>Conservatory Blinds</option><option>Chainless Vertical Blinds</option><option>Wand Operated Vertical Blinds</option><option>Multiple Blind Types / Whole Property</option><option>Other</option></select></div></details><div class="actions"><button type="button" class="primary" id="saveMeasurement">Save measurement appointment</button><button type="button" class="secondary" id="cancelMeasurement">Cancel</button></div><p class="hint">A reminder will appear in this app one day before the appointment and on the appointment day.</p></div><details class="measurement-list-accordion"><summary>View measurement appointments <span class="small">Open to see all appointments</span></summary><div id="measurementAppointmentsList"></div></details></div></section>
@@ -298,34 +297,53 @@ function setupMeasurementAppointments(){
  toggle.onclick=()=>{wrap.classList.toggle("hidden");toggle.textContent=wrap.classList.contains("hidden")?"＋ Add":"− Close";};
  $("openMeasurementAppointments").onclick=()=>{show("measurementPage");const card=$("measurementAppointmentsCard");card.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};$("measurementBackHome").onclick=()=>{show("home");renderDashboard();window.scrollTo({top:0,behavior:"smooth"});};
  $("cancelMeasurement").onclick=()=>{resetMeasurementForm();wrap.classList.add("hidden");toggle.textContent="＋ Add";};
- $("saveMeasurement").onclick=async()=>{
-  const name=$("measurementName").value.trim(),email=$("measurementEmail").value.trim(),date=$("measurementDate").value,time=$("measurementTime").value.trim();
-  if(!name||!date||!time){alert("Please enter customer name, measurement date and custom time.");return;}
-  if(!email){if(!confirm("No customer email address has been entered. The appointment can be saved, but a confirmation email cannot be sent. Continue?"))return;}
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid customer email address.");return;}
-  let appointment;
-  if(editingMeasurementId){
-   const existing=measurementAppointments.find(x=>String(x.id)===String(editingMeasurementId));
-   if(!existing){alert("This appointment could not be found. Please refresh and try again.");return;}
-   appointment={...existing,name,email,phone:$("measurementPhone").value.trim(),address:$("measurementAddress").value.trim(),postcode:$("measurementPostcode").value.trim(),date,time,blindType:$("measurementBlindType").value||"Not decided yet",updatedAt:new Date().toISOString()};
-   measurementAppointments=measurementAppointments.map(x=>String(x.id)===String(editingMeasurementId)?appointment:x);
-  }else{
-   appointment={id:"measurement-"+Date.now(),name,email,phone:$("measurementPhone").value.trim(),address:$("measurementAddress").value.trim(),postcode:$("measurementPostcode").value.trim(),date,time,blindType:$("measurementBlindType").value||"Not decided yet",createdAt:new Date().toISOString(),completed:false};
-   measurementAppointments.push(appointment);
+ async function checkMeasurementAppointmentStatus(appointmentId, timeoutMs=25000){
+ return new Promise(resolve=>{
+  const started=Date.now();
+  const check=()=>{
+   const callback="ebAppointmentStatus_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+   const script=document.createElement("script");
+   let finished=false;
+   const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();};
+   const timer=setTimeout(()=>{cleanup();if(Date.now()-started>=timeoutMs)resolve({success:false,timeout:true});else setTimeout(check,1500);},9000);
+   window[callback]=(result)=>{clearTimeout(timer);cleanup();if(result&&result.success&&result.found&&result.emailSent){resolve(result);}else if(result&&result.success&&result.found&&result.emailError){resolve(result);}else if(Date.now()-started>=timeoutMs){resolve(result||{success:false,timeout:true});}else{setTimeout(check,1500);}};
+   script.onerror=()=>{clearTimeout(timer);cleanup();if(Date.now()-started>=timeoutMs)resolve({success:false,timeout:true});else setTimeout(check,1500);};
+   script.src=SAME_DAY_EMAIL_WEB_APP_URL+"?action=appointmentStatus&appointmentId="+encodeURIComponent(appointmentId)+"&token="+encodeURIComponent(SAME_DAY_EMAIL_SECRET)+"&callback="+encodeURIComponent(callback)+"&t="+Date.now();
+   document.head.appendChild(script);
+  };
+  check();
+ });
+}
+$("saveMeasurement").onclick=async()=>{
+ const name=$("measurementName").value.trim(),email=$("measurementEmail").value.trim(),date=$("measurementDate").value,time=$("measurementTime").value.trim();
+ if(!name||!date||!time){alert("Please enter customer name, measurement date and custom time.");return;}
+ if(!email){if(!confirm("No customer email address has been entered. The appointment can be saved, but a confirmation email cannot be sent. Continue?"))return;}
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid customer email address.");return;}
+ let appointment;
+ if(editingMeasurementId){
+  const existing=measurementAppointments.find(x=>String(x.id)===String(editingMeasurementId));
+  if(!existing){alert("This appointment could not be found. Please refresh and try again.");return;}
+  appointment={...existing,name,email,phone:$("measurementPhone").value.trim(),address:$("measurementAddress").value.trim(),postcode:$("measurementPostcode").value.trim(),date,time,blindType:$("measurementBlindType").value||"Not decided yet",updatedAt:new Date().toISOString()};
+  measurementAppointments=measurementAppointments.map(x=>String(x.id)===String(editingMeasurementId)?appointment:x);
+ }else{
+  appointment={id:"measurement-"+Date.now(),name,email,phone:$("measurementPhone").value.trim(),address:$("measurementAddress").value.trim(),postcode:$("measurementPostcode").value.trim(),date,time,blindType:$("measurementBlindType").value||"Not decided yet",createdAt:new Date().toISOString(),completed:false};
+  measurementAppointments.push(appointment);
+ }
+ saveMeasurementAppointments();
+ const saveButton=$("saveMeasurement");saveButton.disabled=true;saveButton.textContent="Saving and checking…";
+ try{
+  await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:SAME_DAY_EMAIL_SECRET,action:"appointmentUpsert",appointment:{...appointment,type:appointment.blindType}})});
+  if(!email){alert("Appointment saved on this device. No confirmation email was sent because no customer email was entered.");}
+  else{
+   const status=await checkMeasurementAppointmentStatus(appointment.id);
+   if(status&&status.found&&status.emailSent){alert("Success! The appointment is saved in Google Sheets and the confirmation email has been sent to the customer.");}
+   else if(status&&status.found&&status.emailError){alert("The appointment is saved in Google Sheets, but the confirmation email failed. Error: "+status.emailError);}
+   else if(status&&status.found){alert("The appointment is saved in Google Sheets, but the email has not yet been confirmed. Please check Apps Script Gmail permissions and try again.");}
+   else{alert("The appointment is saved on this device, but Google Sheets could not confirm the booking. Please check the Apps Script deployment and internet connection. Your local appointment has not been deleted.");}
   }
-  saveMeasurementAppointments();
-  const saveButton=$("saveMeasurement");saveButton.disabled=true;saveButton.textContent="Saving appointment…";
-  let requestSent=false;
-  try{
-   await fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:SAME_DAY_EMAIL_SECRET,action:"appointmentUpsert",appointment})});
-   requestSent=true;
-  }catch(err){console.error("Measurement appointment sync failed",err);}
-  resetMeasurementForm();wrap.classList.add("hidden");toggle.textContent="＋ Add";
-  saveButton.disabled=false;
-  if(email&&requestSent){alert("Measurement appointment saved or updated. The confirmation email request has been sent to Google Apps Script. Please check the customer's inbox and the business Gmail Sent folder.");}
-  else if(email){alert("The appointment is saved on this device, but the email request could not be sent. Please check the internet connection and Apps Script deployment.");}
-  else{alert("Measurement appointment saved. No email was sent because the customer email address was not provided.");}
- };
+ }catch(err){console.error("Measurement appointment sync failed",err);alert("The appointment is saved on this device, but Google Sheets could not be contacted. Your local appointment has not been deleted.");}
+ finally{resetMeasurementForm();wrap.classList.add("hidden");toggle.textContent="＋ Add";saveButton.disabled=false;saveButton.textContent="Save Appointment";}
+};
  renderMeasurementAppointments();renderTopAppointmentAlert();
 }
 function renderCompletedReviewRequests(){
@@ -444,8 +462,6 @@ function renderDocumentLists(){
  const completed=invoices.filter(r=>!!r.fittingCompleted).sort((a,b)=>String(b.fittingCompletedAt||"").localeCompare(String(a.fittingCompletedAt||"")));
  const quoteCount=$("savedQuoteCount");if(quoteCount)quoteCount.textContent=String(quotations.length);
  const quoteBox=$("savedQuotesList");if(quoteBox){quoteBox.innerHTML="";if(!quotations.length){quoteBox.innerHTML='<p class="small">No saved quotations.</p>';}else{quotations.forEach(r=>{const d=document.createElement("div");d.className="saved-item";d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>${esc(r.name||"Unnamed customer")}</strong><span class="job-status pending">Quotation saved</span></div><div class="job-list-summary">${esc(r.postcode||"No postcode")} · Job date: ${esc(searchDateLabel(r.jobDate))} · Fitting: ${esc(searchDateLabel(r.fittingDate))} · ${money(r.total)}</div><div class="job-status-actions"><button class="secondary" type="button">View / Send</button><button class="secondary" type="button">Edit</button><button class="danger" type="button">Delete</button></div>`;const buttons=d.querySelectorAll("button");buttons[0].onclick=()=>viewRecord(r.id);buttons[1].onclick=()=>editRecord(r.id);buttons[2].onclick=()=>deleteRecord(r.id);quoteBox.appendChild(d);});}}
- const invoiceCount=$("savedInvoiceCount");if(invoiceCount)invoiceCount.textContent=String(invoices.length);
- const invoiceBox=$("savedInvoicesList");if(invoiceBox){invoiceBox.innerHTML="";if(!invoices.length){invoiceBox.innerHTML='<p class="small">No saved invoices.</p>';}else{invoices.slice().sort((a,b)=>String(b.updated||b.jobDate||"").localeCompare(String(a.updated||a.jobDate||""))).forEach(r=>{const d=document.createElement("div");d.className="saved-item";d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>${esc(r.name||"Unnamed customer")}</strong><span class="job-status ${r.fittingCompleted?"completed":"pending"}">${r.fittingCompleted?"✓ Completed":"Invoice saved"}</span></div><div class="job-list-summary">${esc(r.postcode||"No postcode")} · Invoice: ${esc(r.docNumber||"No reference")} · Fitting: ${esc(searchDateLabel(r.fittingDate))} · Total: ${money(r.total)} · Deposit: ${money(r.deposit)} · Balance: ${money(r.balance)}</div><div class="job-status-actions"><button class="secondary" type="button">View / Send</button><button class="secondary" type="button">Edit</button><button class="danger" type="button">Delete</button></div>`;const buttons=d.querySelectorAll("button");buttons[0].onclick=()=>viewRecord(r.id);buttons[1].onclick=()=>editRecord(r.id);buttons[2].onclick=()=>deleteRecord(r.id);invoiceBox.appendChild(d);});}}
  $("pendingFittingCount").textContent=String(pending.length);
  $("completedJobsCount").textContent=String(completed.length);
  const renderGroup=(items,boxId,emptyText)=>{
@@ -583,24 +599,16 @@ async function saveAndSendDocument(kind){
  r.docType=kind==="invoice"?"Invoice":"Quotation";
  $("docType").value=r.docType;
  const i=records.findIndex(x=>String(x.id)===String(r.id));
- const previous=i>=0?records[i]:null;
  if(i>=0)records[i]=r;else records.push(r);
  currentId=r.id;detailId=r.id;
  try{
-  localStorage.setItem("excellentBlindsRecords",JSON.stringify(records));
+  persist();
+  renderDashboard();renderDocumentLists();updateQuickOverview();
+  show("home");
+  showDocumentSendChoice(r);
  }catch(err){
-  if(i>=0)records[i]=previous;else records.pop();
-  alert(`The ${r.docType.toLowerCase()} could not be saved: `+(err&&err.message?err.message:"Storage error")+". Please export a backup and check available browser storage.");
-  return;
+  alert(`The ${r.docType.toLowerCase()} could not be saved: `+(err&&err.message?err.message:"Storage error")+". Please do not close the app. Export a backup before trying again.");
  }
- // Show the success confirmation immediately after the browser confirms localStorage saved.
- show("home");
- showDocumentSendChoice(r);
- // Refresh lists and backups after the confirmation is visible.
- try{
-  renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();updateQuickOverview();
-  syncAllReminderRecords();queueCloudBackup();
- }catch(err){console.error("Saved document, but a dashboard refresh failed:",err);}
 }
 // Save edits without creating or emailing a new quotation or invoice.
 async function saveCustomerChangesOnly(){
