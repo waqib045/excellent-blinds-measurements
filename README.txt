@@ -1,12 +1,11 @@
-Excellent Blinds app update
+Excellent Blinds GitHub update
 
-Upload index.html from this folder to replace the current GitHub Pages index.html.
-Do not reset browser data or change Google Apps Script.
+Upload/replace these four files in the ROOT of the existing GitHub repository:
+- index.html
+- logo.png
+- manifest.webmanifest
+- service-worker.js
 
-Changes:
-- Adds a separate Saved Invoices section with View/Send, Edit and Delete actions.
-- Keeps invoice records in Pending Fittings until marked complete, and in Completed Jobs after completion.
-- Saves the record to localStorage before showing the success and WhatsApp/Email choice dialog.
-- Refreshes dashboard and document lists after save.
+Only index.html contains a code change: it now requests the appointment status using the action name handled by the existing Code.gs (appointmentStatus). The other three files are copied unchanged from the supplied GitHub ZIP.
 
-JavaScript syntax checked with Node.js. Live browser/mobile sharing has not been tested.
+Do not upload Code.gs in this GitHub ZIP. Do not change Google Apps Script yet. Do not delete any existing files or clear browser data.

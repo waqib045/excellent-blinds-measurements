@@ -283,7 +283,7 @@ function getMeasurementAppointmentStatus(appointmentId){
   const timer=setTimeout(()=>{cleanup();reject(new Error("Google Apps Script status check timed out"));},9000);
   window[callback]=data=>{cleanup();resolve(data||null);};
   script.onerror=()=>{cleanup();reject(new Error("Could not contact Google Apps Script"));};
-  script.src=SAME_DAY_EMAIL_WEB_APP_URL+"?action=getAppointmentStatus&appointmentId="+encodeURIComponent(appointmentId)+"&token="+encodeURIComponent(SAME_DAY_EMAIL_SECRET)+"&callback="+encodeURIComponent(callback)+"&t="+Date.now();
+  script.src=SAME_DAY_EMAIL_WEB_APP_URL+"?action=appointmentStatus&appointmentId="+encodeURIComponent(appointmentId)+"&token="+encodeURIComponent(SAME_DAY_EMAIL_SECRET)+"&callback="+encodeURIComponent(callback)+"&t="+Date.now();
   document.head.appendChild(script);
  });
 }
