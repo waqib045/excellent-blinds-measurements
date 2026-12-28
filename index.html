@@ -296,6 +296,51 @@ function getMeasurementAppointmentStatus(appointmentId){
   document.head.appendChild(script);
  });
 }
+// Measurement appointment cloud sync. Google Sheet is the shared source; local records are
+// retained and merged by ID so this update never clears existing browser data.
+function measurementCloudRequest(params){
+ return new Promise((resolve,reject)=>{
+  const callback="ebMeasurementCloud_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+  const script=document.createElement("script");let finished=false;
+  const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);try{delete window[callback];}catch(e){window[callback]=undefined;}script.remove();};
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Google Sheet request timed out"));},15000);
+  window[callback]=data=>{cleanup();if(data&&data.success===false)reject(new Error(data.message||"Google Sheet request failed"));else resolve(data||{});};
+  const query=new URLSearchParams({...params,token:SAME_DAY_EMAIL_SECRET,callback,t:String(Date.now())});
+  script.onerror=()=>{cleanup();reject(new Error("Could not connect to Google Apps Script"));};
+  script.src=SAME_DAY_EMAIL_WEB_APP_URL+"?"+query.toString();document.head.appendChild(script);
+ });
+}
+async function syncMeasurementAppointmentsFromCloud(){
+ try{
+  const result=await measurementCloudRequest({action:"getMeasurementAppointments"});
+  if(!Array.isArray(result.appointments))return false;
+  const local=Array.isArray(measurementAppointments)?measurementAppointments:[];
+  const byId=new Map();
+  // Keep local-only records; cloud records with the same ID are authoritative updates.
+  local.forEach(a=>{if(a&&a.id)byId.set(String(a.id),a);});
+  result.appointments.forEach(a=>{if(a&&a.id)byId.set(String(a.id),{...(byId.get(String(a.id))||{}),...a});});
+  measurementAppointments=Array.from(byId.values());
+  localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));
+  renderMeasurementAppointments();renderTopAppointmentAlert();return true;
+ }catch(err){console.warn("Measurement appointment cloud sync unavailable:",err);return false;}
+}
+async function deleteMeasurementAppointmentEverywhere(id){
+ const key=String(id);
+ // Do not remove locally until the server confirms deletion, avoiding a false success.
+ fetch(SAME_DAY_EMAIL_WEB_APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:SAME_DAY_EMAIL_SECRET,action:"appointmentDelete",appointmentId:key})}).catch(()=>{});
+ let deleted=false,lastError="";
+ for(let attempt=0;attempt<12;attempt++){
+  try{
+   const check=await measurementCloudRequest({action:"getMeasurementAppointments"});
+   if(Array.isArray(check.appointments)&&!check.appointments.some(a=>String(a.id)===key)){deleted=true;break;}
+  }catch(err){lastError=err.message||String(err);}
+  await new Promise(resolve=>setTimeout(resolve,1500));
+ }
+ if(!deleted)throw new Error("Google Sheet has not confirmed deletion. The app record has been kept. "+lastError);
+ measurementAppointments=measurementAppointments.filter(a=>String(a.id)!==key);
+ localStorage.setItem("excellentBlindsMeasurementAppointments",JSON.stringify(measurementAppointments));
+ renderMeasurementAppointments();renderTopAppointmentAlert();queueCloudBackup();
+}
 function resetMeasurementForm(){editingMeasurementId=null;["measurementName","measurementEmail","measurementPhone","measurementAddress","measurementPostcode","measurementDate","measurementTime"].forEach(id=>$(id).value="");$("measurementBlindType").value="";$("saveMeasurement").textContent="Save & Send Confirmation";const status=$("measurementSaveStatus");if(status){status.textContent="";status.className="hint";}}
 function renderMeasurementAppointments(){
  const box=$("measurementAppointmentsList");if(!box)return;
@@ -311,12 +356,12 @@ function renderMeasurementAppointments(){
  box.querySelectorAll("[data-measure-edit]").forEach(btn=>btn.onclick=()=>{const x=measurementAppointments.find(a=>String(a.id)===btn.dataset.measureEdit);if(!x)return;const wrap=$("measurementFormWrap"),toggle=$("toggleMeasurementForm");editingMeasurementId=String(x.id);$("measurementName").value=x.name||"";$("measurementEmail").value=x.email||"";$("measurementPhone").value=x.phone||"";$("measurementAddress").value=x.address||"";$("measurementPostcode").value=x.postcode||"";$("measurementDate").value=x.date||"";$("measurementTime").value=x.time||"";$("measurementBlindType").value=x.blindType||"";$("saveMeasurement").textContent="Update measurement appointment";wrap.classList.remove("hidden");toggle.textContent="− Close";wrap.scrollIntoView({behavior:"smooth",block:"start"});});
  box.querySelectorAll("[data-measure-convert]").forEach(btn=>btn.onclick=()=>{const x=measurementAppointments.find(a=>String(a.id)===btn.dataset.measureConvert);if(!x)return;show("editor");clearForm();$("customerName").value=x.name||"";$("phone").value=x.phone||"";$("email").value=x.email||"";$("postcode").value=x.postcode||"";$("address").value=x.address||"";$("formTitle").textContent="New Customer";window.scrollTo({top:0,behavior:"smooth"});});
  box.querySelectorAll("[data-measure-done]").forEach(btn=>btn.onclick=()=>{const x=measurementAppointments.find(a=>String(a.id)===btn.dataset.measureDone);if(x){x.completed=true;x.completedAt=new Date().toISOString();saveMeasurementAppointments();}});
- box.querySelectorAll("[data-measure-delete]").forEach(btn=>btn.onclick=()=>{if(!confirm("Delete this measurement appointment?"))return;measurementAppointments=measurementAppointments.filter(a=>String(a.id)!==btn.dataset.measureDelete);saveMeasurementAppointments();});
+ box.querySelectorAll("[data-measure-delete]").forEach(btn=>btn.onclick=async()=>{if(!confirm("Delete this measurement appointment from the app and Google Sheet? This cannot be undone."))return;btn.disabled=true;btn.textContent="Deleting…";try{await deleteMeasurementAppointmentEverywhere(btn.dataset.measureDelete);}catch(err){btn.disabled=false;btn.textContent="Delete";alert("The appointment was not removed from the app because Google Sheet deletion was not confirmed.\n\n"+(err.message||err));}});
 }
 function setupMeasurementAppointments(){
  const wrap=$("measurementFormWrap"),toggle=$("toggleMeasurementForm");
  toggle.onclick=()=>{wrap.classList.toggle("hidden");toggle.textContent=wrap.classList.contains("hidden")?"＋ Add":"− Close";};
- $("openMeasurementAppointments").onclick=()=>{show("measurementPage");const card=$("measurementAppointmentsCard");card.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};$("measurementBackHome").onclick=()=>{show("home");renderDashboard();window.scrollTo({top:0,behavior:"smooth"});};
+ $("openMeasurementAppointments").onclick=()=>{show("measurementPage");const card=$("measurementAppointmentsCard");card.classList.remove("hidden");syncMeasurementAppointmentsFromCloud();window.scrollTo({top:0,behavior:"smooth"});};$("measurementBackHome").onclick=()=>{show("home");renderDashboard();window.scrollTo({top:0,behavior:"smooth"});};
  $("cancelMeasurement").onclick=()=>{resetMeasurementForm();wrap.classList.add("hidden");toggle.textContent="＋ Add";};
  $("saveMeasurement").onclick=async()=>{
   const name=$("measurementName").value.trim(),email=$("measurementEmail").value.trim(),date=$("measurementDate").value,time=$("measurementTime").value.trim();
@@ -730,7 +775,7 @@ $("saveAndSendInvoice").onclick=()=>saveAndSendDocument("invoice");
 $("sendSavedByWhatsApp").onclick=()=>{closeDocumentSendChoice();shareRecord("whatsapp");};
 $("sendSavedByEmail").onclick=()=>{closeDocumentSendChoice();shareRecord("email");};
 $("closeDocumentSendChoice").onclick=closeDocumentSendChoice;
-$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{show("home");const panel=$("searchAccordion");panel.open=true;renderList();setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"start"});$("filterName").focus();},180);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();setupQuickOverview();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+$("printSaved").onclick=()=>{const r=records.find(x=>x.id===detailId);if(r)printRecord(r);};$("headerSearch").onclick=()=>{show("home");const panel=$("searchAccordion");panel.open=true;renderList();setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"start"});$("filterName").focus();},180);};$("editDetail").onclick=()=>editRecord(detailId);$("deleteCustomer").onclick=()=>deleteRecord(detailId);$("emailShare").onclick=()=>shareRecord("email");$("whatsappShare").onclick=()=>shareRecord("whatsapp");$("dashboardMonth").value=new Date().toISOString().slice(0,7);setupMeasurementAppointments();setupQuickOverview();renderDashboard();renderList();renderDocumentLists();renderTopAppointmentAlert();syncMeasurementAppointmentsFromCloud();syncAllReminderRecords();queueCloudBackup();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("service-worker.js").catch(()=>{});
 
 // Reliable delegated message-menu handling for fitting and measurement appointments.
 // This intentionally changes only Message button behaviour and preserves all other app features.
