@@ -255,6 +255,15 @@ async function sendCloudBackup(manual){
   },err=>{if(status)status.textContent="Backup request was sent, but Google Drive could not confirm it. Please do not assume the backup is complete.";console.error(err);}),1800);
  }catch(err){console.error("Cloud backup sync failed",err);if(status)status.textContent="Cloud backup could not be sent. Check your internet connection.";}
 }
+// Debounced cloud-backup queue used by measurement and customer record saves.
+// This prevents a missing-function error from interrupting the appointment email flow.
+function queueCloudBackup(){
+ if(backupSyncTimer)clearTimeout(backupSyncTimer);
+ backupSyncTimer=setTimeout(()=>{
+  backupSyncTimer=null;
+  sendCloudBackup(false);
+ },1200);
+}
 function restoreLatestCloudBackup(){
  if(!confirm("Restore the best available Google Drive backup on this device? Your current device data will be replaced. A safety copy of the current device data will be kept on this device first."))return;
  const status=$("backupStatus");if(status)status.textContent="Finding the safest available Google Drive backup…";
