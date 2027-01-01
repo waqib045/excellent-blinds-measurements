@@ -1,23 +1,14 @@
-EXCELLENT BLINDS APP - PDF LAYOUT UPDATE
+EXCELLENT BLINDS APP - SMALL DISPLAY UPDATE
 
-This update changes only the generated quotation/invoice PDF layout.
+Files in this folder:
+- index.html: changes the browser/app title to Excellent Blinds and adds Deposit and Balance highlights to Pending Fittings and Completed Jobs cards.
+- manifest.webmanifest: changes the installed app name to Excellent Blinds.
 
-What changed:
-- A4 portrait layout instead of landscape.
-- Wider specification/notes column so descriptions wrap naturally across the page rather than becoming a narrow vertical strip.
-- Clear customer details, document details, itemised blind information, deposit, balance and warranty sections.
-- Longer jobs can continue onto additional pages; ordinary jobs are designed to fit on one page where the content allows.
+SAFE DEPLOYMENT
+1. Keep a backup copy of your current GitHub files first.
+2. In the GitHub repository, replace only index.html and manifest.webmanifest with these two files.
+3. Do not change Code.gs, Google Sheets, service-worker.js, or any other files.
+4. Commit the two file changes.
+5. Open the app and press Ctrl+F5. If the installed app icon/name still shows the old label, remove the old home-screen shortcut and add it again after the browser refreshes the manifest.
 
-What was not changed:
-- Customer records, local storage, backup, reminders, appointments, fitting workflow, quotation-to-invoice workflow, email/WhatsApp sending logic and Apps Script are not intentionally changed.
-- No Apps Script / Code.gs update is required for this PDF-only change.
-
-SAFE UPDATE STEPS:
-1. Download a backup copy of your current GitHub index.html before replacing anything.
-2. In the existing GitHub repository, replace ONLY the existing index.html with the index.html in this package.
-3. Do not replace Code.gs, service-worker.js, manifest files, logo files or any other project files.
-4. Commit the index.html change.
-5. Open the app and hard-refresh it (Ctrl + F5). If the old PDF still appears, close the app tab completely and reopen it.
-6. Test with a sample/customer record before sending a real invoice.
-
-Important: The app's existing saved records remain in the browser and this PDF layout change does not intentionally alter them. Keep your usual backup before deployment.
+No customer records or localStorage keys are changed by this update. The quotation-to-invoice workflow and PDF generation code are left untouched.
